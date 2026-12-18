@@ -357,7 +357,7 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
 @media (max-width:860px){.hm{grid-template-columns:minmax(0,1fr);gap:0}.hmMap{display:none}.hmHead{padding-inline-end:80px;min-height:128px}.hmHead .mini{display:block}}
 @media (max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}.hmT p{font-size:16px}.mode{padding:14px}}
 .tabs #tHome span{display:none}
-@media (min-width:861px){.tabs{grid-template-columns:auto repeat(3,1fr)!important}.tabs #tHome svg{display:block}.tabs #tHome{padding:0 10px}}
+@media (min-width:861px){.tabs{grid-template-columns:auto 1fr!important}.tabs #tHome svg{display:block}.tabs #tHome{padding:0 10px}}
 @media (max-width:860px){.tabs #tHome span{display:inline}}
 /* ===== question highlights (roads, streams, areas, points) and difficulty levels ===== */
 .tabs button[hidden]{display:none!important}
@@ -382,20 +382,96 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
 .oSum{font-size:14px;color:var(--mut);margin:6px 0 0}
 .oSum b{color:var(--ink)}
 @media (min-width:861px){.shX,.shBg{display:none!important}} /* phone-only sheet controls */
+/* ===== friends: the two small choices above the tab bar, and the waiting room ===== */
+.mpop{position:fixed;z-index:7;inset-inline:10px;bottom:calc(var(--tabH,0px) + 10px);display:grid;gap:10px;animation:popUp .18s ease-out}
+.mpop[hidden]{display:none}
+@keyframes popUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.mpop .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mpc{display:grid;gap:4px;justify-items:start;text-align:start;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 14px;min-height:88px;box-shadow:0 4px 0 #16213e14,0 10px 28px rgba(22,33,62,.18);cursor:pointer;color:var(--ink)}
+.mpc .ic{font-size:26px;line-height:1}
+.mpc b{font:700 17px/1.2 Rubik,sans-serif}
+.mpc small{font-size:13px;color:var(--mut);line-height:1.3}
+.mpc.pri{background:var(--you);border-color:var(--you);color:var(--youInk)}
+.mpc.pri small{color:#ffffffd0}
+.mpf{background:var(--panel);border-radius:20px;padding:14px;box-shadow:0 10px 28px rgba(22,33,62,.22);display:grid;gap:10px}
+.mpf h2{margin:0;font:700 18px/1.2 Rubik,sans-serif}
+.mpf label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.mpf input{font:500 17px/1.2 Rubik,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-height:46px;background:#fff;color:var(--ink)}
+.mpf input.code{letter-spacing:.35em;text-align:center;font-size:24px;font-weight:700;direction:ltr}
+.mpf .row{display:flex;gap:8px;margin:0}
+.mpf .err{min-height:1.2em;margin:0;color:var(--bad,#c62828);font-size:14px}
+@media (min-width:861px){.mpop{inset-inline:auto 12px;bottom:auto;top:132px;width:min(400px,calc(100% - 24px))}}
+.wroom{position:fixed;inset:0;z-index:7;overflow:auto;background:color-mix(in srgb,var(--mapSea),#fff 55%);padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+.wroom[hidden]{display:none}
+.wrIn{max-width:980px;margin:0 auto;display:grid;gap:12px}
+.wrH{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border-radius:20px;padding:12px 16px;box-shadow:0 4px 0 #16213e14}
+.wrH h2{margin:0;font:700 20px/1.2 Rubik,sans-serif;flex:1}
+.wrH .codeB{display:grid;justify-items:center;background:var(--sea2);border-radius:14px;padding:4px 14px}
+.wrH .codeB small{font-size:12px;color:var(--mut)}
+.wrH .codeB b{font:800 28px/1 Rubik,sans-serif;letter-spacing:.18em;direction:ltr;color:var(--you)}
+.wrG{display:grid;gap:12px}
+@media (min-width:861px){.wroom{padding:24px}.wrG{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.wrG .wrS{grid-row:span 2}}
+.wrB{background:var(--panel);border-radius:20px;padding:14px 16px;box-shadow:0 4px 0 #16213e14;min-width:0}
+.wrB h3{margin:0 0 8px;font:700 17px/1.2 Rubik,sans-serif}
+.wrB .lb{margin:0}
+.hostB{font-size:12px;background:var(--gold,#ffc83d);color:#3b2a00;border-radius:999px;padding:1px 8px;margin-inline-start:6px;font-weight:700}
+.wrS .opts{margin:0}
+.wrS button:disabled,.wrS select:disabled{cursor:not-allowed;opacity:.75}
+.wrS .lvb:disabled.on{opacity:1}
+.lock{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);background:var(--sea2);border-radius:10px;padding:6px 10px;margin:0 0 10px}
+.chat{display:grid;gap:8px}
+.chatLog{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px;max-height:34dvh;min-height:120px;overflow:auto;background:var(--sea2);border-radius:14px}
+.chatLog li{max-width:85%;align-self:flex-start;background:#fff;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.chatLog li.me{align-self:flex-end;background:var(--you);color:var(--youInk);border-radius:14px 14px 4px 14px}
+.chatLog li b{display:block;font-size:12px}
+.chatLog li.sys{align-self:center;background:none;color:var(--mut);font-size:13px;padding:0}
+.chatF{display:flex;gap:8px;align-items:center}.chatF .btn{min-height:46px}
+.chatF input{flex:1;min-width:0;font:500 16px/1.2 Rubik,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-height:46px}
+.wrF{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;z-index:1;box-shadow:0 -6px 20px rgba(22,33,62,.12)}
+.wrF .btn.pri{flex:1 1 260px;min-height:54px;font-size:18px}
+.wrF .hint{flex:1 1 200px;margin:0}
+@media (max-width:860px){.wrS{order:1}.chatLog{max-height:26dvh}}
+/* ===== one-button bar: Home + the name of the game you're in ===== */
+.tabs button[hidden]{display:none!important}
+.tNow{align-self:center;font:700 16px/1.2 Rubik,sans-serif;color:var(--ink);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tNow:not(:empty)::before{content:'משחקים עכשיו: ';font-weight:500;color:var(--mut);font-size:14px}
+.tabs #tHome[aria-pressed]{background:var(--you)}
+#tHome{background:var(--you)!important;color:var(--youInk)!important;font-weight:700}
+#tHome svg{stroke:currentColor}
+@media (max-width:860px){
+  .tabs{align-items:center;gap:10px;padding:6px 12px env(safe-area-inset-bottom)!important}
+  .tabs #tHome{flex:0 0 auto;flex-direction:row;gap:8px;min-height:48px;padding:0 18px;font-size:16px;border-radius:999px;box-shadow:0 3px 0 color-mix(in srgb,var(--you),#000 25%)}
+  .tabs #tHome svg{width:22px;height:22px;fill:none}
+  .tNow{flex:1;font-size:15px;text-align:start}
+}
+/* ===== gentler screen changes ===== */
+@keyframes homeIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes homeOut{from{opacity:1}to{opacity:0;transform:scale(.98)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes wrIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.home:not([hidden]){animation:homeIn .26s ease-out}
+.home.closing{animation:homeOut .2s ease-in forwards;pointer-events:none}
+#play.enter{animation:cardIn .28s ease-out}
+.wroom:not([hidden]) .wrIn{animation:wrIn .3s ease-out}
+.wroom:not([hidden]){animation:homeIn .22s ease-out}
+@media (prefers-reduced-motion:reduce){.home:not([hidden]),.home.closing,#play.enter,.wroom:not([hidden]),.wroom:not([hidden]) .wrIn,.mpop{animation:none!important}}
 </style>
 </head>
 <body>
 <a class="skip" href="#play">דלגו ללוח המשחק</a>
 <div class="home" id="home" role="dialog" aria-modal="true" aria-labelledby="homeT" hidden></div>
+<div class="mpop" id="mpop" role="dialog" aria-label="משחק מול חברים: הצטרפות או פתיחת חדר" hidden></div>
+<section class="wroom" id="wroom" aria-labelledby="wrT" hidden></section>
 <header>
   <h1>מלח הארץ<small>כובשים את הארץ, יישוב אחרי יישוב</small></h1>
   <div class="rank" id="rank" aria-live="off"></div>
   <div class="tabs" role="group" aria-label="מצב משחק">
     <button id="tHome" aria-label="מסך הבית: בחירת משחק"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h4v-6h4v6h4V10"/></svg><span>בית</span></button>
-    <button id="tSolo" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/></svg><span>כיבוש לבד</span></button>
+    <button id="tSolo" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/></svg><span>כיבוש לבד</span></button>
     <button id="tRoad" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 5 21M15 3l4 18M12 5v2M12 11v2M12 17v2"/></svg><span>מלך הכביש</span></button>
-    <button id="tDaily" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>אתגר יומי</span></button>
-    <button id="tMulti" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.8 0 5 1.4 5 4.4"/></svg><span>מול חברים</span></button>
+    <button id="tDaily" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>אתגר יומי</span></button>
+    <button id="tMulti" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.8 0 5 1.4 5 4.4"/></svg><span>מול חברים</span></button>
+    <span class="tNow" id="tNow"></span>
   </div>
 </header>
 <main class="game">
@@ -973,24 +1049,96 @@ const colOf=uid=>colIn(Object.keys((M.st&&M.st.names)||{}),uid);
 let roomP=null;
 function getRoom(){if(!roomP)roomP=(window.claude&&window.claude.use?window.claude.use('room'):Promise.resolve(null)).catch(()=>null).then(r=>{if(!r)roomP=null;return r});return roomP}
 function multiLobby(msg){
-  render(play,`<h2>משחק מול חברים</h2><p class="hint">בכל סיבוב מופיע שם של מקום (יישוב, ובדרגות הגבוהות גם כביש, הר, נחל או אתר), ולכל משתתף יש כמה שניות לדקור את המקום שלו. מי שהכי קרוב מקבל הכי הרבה נקודות: עד 1,000 לסיבוב, ופחות ככל שמתרחקים.</p>
-  <div class="row"><label for="nm">השם שלכם:</label><input id="nm" maxlength="16" value="${esc(M.name)}" autocomplete="nickname"></div>
-  <div class="row"><button class="btn pri" id="mk">פתחו חדר חדש</button></div>
-  <div class="row"><label for="cd">או הצטרפו עם קוד:</label><input id="cd" inputmode="numeric" maxlength="4" style="width:6em" placeholder="1234" autocomplete="off"><button class="btn" id="jn">הצטרפו</button></div>
-  <p class="res bad" id="err" role="status">${msg?esc(msg):''}</p>`);
-  extra.innerHTML=`<h2>איך משחקים עם חברים</h2><p class="hint">אחד המשתתפים פותח חדר ומקבל קוד בן 4 ספרות. שאר המשתתפים פותחים את אותו המשחק במכשיר שלהם, מקלידים את הקוד ומצטרפים. מי שפתח את החדר בוחר רמת קושי (מ„תייר עם GPS” ועד „מלח הארץ”), אזור, מספר סיבובים וזמן לכל סיבוב, ומתחיל.</p><p class="hint">כדי שחברים יוכלו להיכנס, צריך לשתף איתם את המשחק דרך כפתור השיתוף של claude.ai.</p>`;
-  const nm=$('nm'),err=$('err');
-  const go=async host=>{if(M.busy)return;const name=nm.value.trim();if(!name){err.textContent='כתבו שם כדי שהחברים יזהו אתכם.';nm.focus();return}
-    M.name=name;try{localStorage.setItem(NKEY,name)}catch(e){}
-    const code=host?String(Math.floor(1000+Math.random()*9000)):$('cd').value.trim();
-    if(!host&&!/^\d{4}$/.test(code)){err.textContent='הקוד הוא 4 ספרות.';$('cd').focus();return}
-    err.textContent='מתחברים…';M.busy=1;$('mk').disabled=$('jn').disabled=true;
-    const done=()=>{M.busy=0;const a=$('mk'),b=$('jn');if(a)a.disabled=b.disabled=false};
-    const room=await getRoom();
-    if(!room){done();err.textContent='לא הצלחנו להתחבר לחדר המשחקים. משחק מול חברים עובד כשפותחים את המשחק ב־claude.ai עם חיבור לאינטרנט.';return}
-    try{await enter(room,code,host)}catch(e){err.textContent='החיבור נכשל. נסו שוב בעוד רגע.'}done()};
-  $('mk').onclick=()=>go(true);$('jn').onclick=()=>go(false);
-  $('cd').onkeydown=e=>{if(e.key==='Enter')go(false)};
+  wrClose();
+  render(play,`<h2>משחק מול חברים</h2><p class="hint">בכל סיבוב מופיע שם של מקום, ולכל משתתף יש כמה שניות לדקור אותו במפה. מי שהכי קרוב מקבל הכי הרבה נקודות.</p><p class="hint">בחרו למטה: להצטרף לחדר של חבר, או לפתוח חדר משלכם.</p><div class="row"><button class="btn" id="mpAgain">הצטרפות או פתיחת חדר</button></div>`);
+  $('mpAgain').onclick=()=>popShow('choose');
+  extra.innerHTML=`<h2>איך משחקים עם חברים</h2><p class="hint">אחד המשתתפים פותח חדר ומקבל קוד בן 4 ספרות. שאר המשתתפים בוחרים „הצטרפות”, מקלידים את הקוד ונכנסים לחדר ההמתנה. שם רואים מי בחדר, את ההגדרות של המשחק, ואפשר לכתוב בצ׳אט. רק מי שפתח את החדר יכול לשנות את ההגדרות ולהתחיל.</p><p class="hint">כדי שחברים יוכלו להיכנס, צריך לשתף איתם את המשחק דרך כפתור השיתוף של claude.ai.</p>`;
+  if(mode==='multi')popShow(msg?'msg':'choose',msg);
+}
+const mpop=$('mpop');
+function popHide(){mpop.hidden=true;mpop.innerHTML=''}
+/* step: choose (two cards), join (name + code), open (name), msg (choose + an error line) */
+function popShow(step,msg){
+  if(step==='choose'||step==='msg'){
+    mpop.innerHTML=`<div class="two"><button class="mpc" id="mpJ"><span class="ic" aria-hidden="true">🔑</span><b>הצטרפות לחדר</b><small>יש לכם קוד מחבר</small></button><button class="mpc pri" id="mpO"><span class="ic" aria-hidden="true">➕</span><b>פתיחת חדר</b><small>אתם קובעים את ההגדרות</small></button></div>${msg?`<p class="mpf err" role="alert">${esc(msg)}</p>`:''}`;
+    mpop.hidden=false;$('mpJ').onclick=()=>popShow('join');$('mpO').onclick=()=>popShow('open');return}
+  const join=step==='join';
+  mpop.innerHTML=`<form class="mpf" id="mpF" novalidate><h2>${join?'🔑 הצטרפות לחדר':'➕ פתיחת חדר'}</h2>
+    <label>השם שלכם<input id="nm" maxlength="16" value="${esc(M.name)}" autocomplete="nickname" required></label>
+    ${join?`<label>הקוד של החדר<input id="cd" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" required></label>`:''}
+    <p class="err" id="err" role="status"></p>
+    <div class="row"><button class="btn pri" id="mpGo" type="submit">${join?'הצטרפו':'פתחו את החדר'}</button><button class="btn" id="mpBack" type="button">חזרה</button></div></form>`;
+  mpop.hidden=false;
+  const f=join&&M.name?$('cd'):$('nm');f.focus({preventScroll:true});
+  $('mpBack').onclick=()=>popShow('choose');
+  $('mpF').onsubmit=e=>{e.preventDefault();mGo(!join)};
+}
+async function mGo(host){
+  if(M.busy)return;const nm=$('nm'),err=$('err');const name=nm.value.trim();
+  if(!name){err.textContent='כתבו שם כדי שהחברים יזהו אתכם.';nm.focus();return}
+  M.name=name;try{localStorage.setItem(NKEY,name)}catch(e){}
+  const code=host?String(Math.floor(1000+Math.random()*9000)):$('cd').value.trim();
+  if(!host&&!/^\d{4}$/.test(code)){err.textContent='הקוד הוא 4 ספרות.';$('cd').focus();return}
+  err.textContent='מתחברים…';M.busy=1;$('mpGo').disabled=true;
+  const done=()=>{M.busy=0;const b=$('mpGo');if(b)b.disabled=false};
+  const room=await getRoom();
+  if(!room){done();err.textContent='לא הצלחנו להתחבר לחדר המשחקים. משחק מול חברים עובד כשפותחים את המשחק ב־claude.ai עם חיבור לאינטרנט.';return}
+  try{popHide();await enter(room,code,host)}catch(e){popShow(host?'open':'join');const er=$('err');if(er)er.textContent='החיבור נכשל. נסו שוב בעוד רגע.'}done()}
+/* ---- chat: each player keeps their last messages in their own presence, everyone merges them.
+   No extra room topic is needed, and a message survives on screen after its sender leaves (M.log) ---- */
+const CHATMAX=120;
+const cleanTxt=t=>String(t==null?'':t).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,CHATMAX);
+function chatIn(uid,name,list){if(!Array.isArray(list))return;let n=0;
+  for(const m of list.slice(-8)){if(!m)continue;const i=Math.floor(+m.i);const t=cleanTxt(m.t);if(!Number.isFinite(i)||!t)continue;const k=uid+':'+i;
+    if(!M.log.has(k)){M.log.set(k,{uid,name:String(name).slice(0,16),t,ts:Number.isFinite(+m.ts)?+m.ts:Date.now(),at:Date.now()});n++;if(uid!==M.uid)say(`${name}: ${t}`)}}
+  return n}
+function chatSend(){const inp=$('chatIn');if(!inp)return;const t=cleanTxt(inp.value);if(!t)return;
+  M.chatN=(M.chatN||0)+1;M.chat.push({i:M.chatN,t,ts:Date.now()});M.chat=M.chat.slice(-8);chatIn(M.uid,M.name,M.chat);
+  inp.value='';pushPresence();wrChat();inp.focus({preventScroll:true})}
+function wrChat(){const ul=$('chatLog');if(!ul)return;const all=[...M.log.values()].sort((a,b)=>a.at-b.at||a.ts-b.ts).slice(-40);
+  const key=all.length+':'+(all.length?all[all.length-1].at:0);if(ul.dataset.k===key)return;ul.dataset.k=key;
+  ul.innerHTML=all.length?all.map(m=>`<li class="${m.uid===M.uid?'me':''}">${m.uid===M.uid?'':`<b style="color:${colOf(m.uid)==='#d4f24a'?'#5b6b00':'var(--mut)'}">${esc(m.name)}</b>`}${esc(m.t)}</li>`).join(''):'<li class="sys">עוד אין הודעות. אפשר להגיד שלום 👋</li>';
+  ul.scrollTop=ul.scrollHeight}
+/* ---- the waiting room: players, settings (only the host can change them) and chat ---- */
+const wroom=$('wroom');
+function wrClose(){if(!wroom.hidden){wroom.hidden=true;wroom.innerHTML='';delete wroom.dataset.code}}
+function optsHtml(o,cnt,pool,dis){const L=LVLS[(o.lvl||2)-1],D=dis?' disabled':'';
+  const seg=(id,lab,vals,cur,txt)=>`<div class="opt" role="group" aria-label="${lab}"><span>${lab}</span><div class="seg">${vals.map(v=>`<button class="btn${v===cur?' pri':''}" data-o="${id}" data-v="${v}" aria-pressed="${v===cur}"${D}>${txt(v)}</button>`).join('')}</div></div>`;
+  return `<div class="opts"><div class="opt"><span><label for="oReg">אזור</label></span><select id="oReg"${D}><option value="all"${o.reg==='all'?' selected':''}>כל הארץ</option>${Object.keys(DN).map(k=>`<option value="${k}"${o.reg===k?' selected':''}>מחוז ${esc(DN[k])}</option>`).join('')}</select></div>
+    <div class="opt" role="group" aria-label="רמת קושי"><span>רמת קושי</span><div class="lvls">${LVLS.map((l,i)=>`<button class="lvb${o.lvl===i+1?' on':''}" data-o="lvl" data-v="${i+1}" aria-pressed="${o.lvl===i+1}"${D}><span class="le" aria-hidden="true">${l.e}</span><b>${i+1}. ${esc(l.n)}</b><small>${esc(l.d)}</small></button>`).join('')}</div></div>
+    ${seg('rounds','מספר סיבובים',MROUNDS,o.rounds,v=>v)}
+    ${seg('secs','זמן לכל סיבוב',MSECS,o.secs,v=>v+' שנ׳')}
+    ${seg('hint','רמז (מה זה ובאיזה מחוז)',[1,0],o.hint,v=>v?'עם רמז':'בלי רמז')}
+    <p class="oSum">${cnt?`${fmt(cnt)} שאלות אפשריות (${L.cats.map(c=>`${CATS[c]}: ${fmt(pool.filter(it=>it.c===c).length)}`).filter(x=>!/: 0$/.test(x)).join(', ')})${cnt<o.rounds?`, אז יהיו רק ${cnt} סיבובים`:''}.`:'אין שאלות שמתאימות לבחירה הזאת. בחרו אזור או רמה אחרת.'}${o.reg!=='all'?' בתוך מחוז אחד הניקוד קשוח יותר, כי המרחקים קטנים.':''}</p></div>`}
+function wrRender(){const st=M.st;popHide();
+  if(wroom.dataset.code!==M.code){wroom.dataset.code=M.code;
+    wroom.innerHTML=`<div class="wrIn"><div class="wrH"><h2 id="wrT" tabindex="-1">חדר המתנה</h2><div class="codeB" aria-label="הקוד של החדר"><small>קוד לחברים</small><b id="wrCode"></b></div><button class="btn" id="wrLv">יציאה</button></div>
+      <div class="wrG"><div class="wrB" id="wrP"></div><div class="wrB wrS" id="wrO"></div>
+      <div class="wrB chat"><h3>צ׳אט</h3><ul class="chatLog" id="chatLog" aria-live="off"></ul><form class="chatF" id="chatF"><label class="sr" for="chatIn">הודעה לחדר</label><input id="chatIn" maxlength="${CHATMAX}" placeholder="כתבו הודעה…" autocomplete="off" enterkeyhint="send"><button class="btn pri" type="submit">שליחה</button></form></div></div>
+      <div class="wrF wrB" id="wrF"></div></div>`;
+    $('wrLv').onclick=leave;$('chatF').onsubmit=e=>{e.preventDefault();chatSend()};
+    wroom.hidden=false;$('wrT').focus({preventScroll:true});
+    render(play,`<h2>חדר ${esc(M.code)}</h2><p class="hint">אתם בחדר ההמתנה.</p>`)}
+  $('wrCode').textContent=M.code;
+  /* players */
+  const n=Object.assign({},(st&&st.names)||{},players()),ids=Object.keys(n),hostU=M.host?M.uid:(st&&st.host);
+  const pk=JSON.stringify([n,hostU]);const P=$('wrP');
+  if(P.dataset.k!==pk){P.dataset.k=pk;P.innerHTML=`<h3>שחקנים בחדר (${ids.length})</h3><ul class="lb">${ids.sort((a,b)=>(b===hostU)-(a===hostU)).map(u=>`<li class="${u===M.uid?'me':''}"><span></span><span><span class="dot" style="background:${colIn(ids.slice(),u)}"></span> ${esc(n[u])}${u===M.uid?' (אתם)':''}${u===hostU?'<span class="hostB">👑 פתח/ה את החדר</span>':''}</span><span></span></li>`).join('')}</ul>${ids.length<2?'<p class="hint">מחכים לחברים. תנו להם את הקוד למעלה.</p>':''}`}
+  /* settings */
+  const O=$('wrO');
+  if(!st){O.innerHTML='<h3>הגדרות המשחק</h3><p class="hint">מתחברים למי שפתח את החדר… אם זה לוקח זמן, בדקו שהקוד נכון.</p>';O.dataset.k=''}
+  else{const o=M.host?M:st,pool=mPool(o),cnt=pool.length;const ok=JSON.stringify([mOpt(o),M.host]);
+    if(O.dataset.k!==ok){const had=document.activeElement&&O.contains(document.activeElement)?document.activeElement:null,hk=had&&(had.id||had.dataset.o+'='+had.dataset.v);
+      O.dataset.k=ok;O.innerHTML=`<h3>הגדרות המשחק</h3>${M.host?'':`<p class="lock"><span aria-hidden="true">🔒</span>רק ${esc(n[hostU]||'מי שפתח את החדר')} יכול/ה לשנות את ההגדרות</p>`}${optsHtml(o,cnt,pool,!M.host)}`;
+      if(M.host){const upd=(k,v)=>{M[k]=v;Object.assign(M.st,mOpt(M));try{localStorage.setItem('melach-mopt',JSON.stringify(mOpt(M)))}catch(e){}hostSync()};
+        $('oReg').onchange=e=>upd('reg',e.target.value);
+        O.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>upd(b.dataset.o,+b.dataset.v));
+        if(hk){const f=hk.includes('=')?O.querySelector(`[data-o="${hk.split('=')[0]}"][data-v="${hk.split('=')[1]}"]`):$(hk);if(f)f.focus({preventScroll:true})}}}
+    /* footer */
+    const F=$('wrF'),fk=JSON.stringify([M.host,cnt>0,n[hostU],ids.length<2]);
+    if(F.dataset.k!==fk){F.dataset.k=fk;F.innerHTML=M.host?`<button class="btn pri" id="go"${cnt?'':' disabled'}>התחילו את המשחק</button><span class="hint">${ids.length<2?'אפשר להתחיל גם לבד, אבל עם חברים כיף יותר.':''}</span>`:`<p class="hint" style="margin:0">⏳ מחכים ש${esc(n[hostU]||'מי שפתח את החדר')} יתחיל/תתחיל את המשחק.</p>`;
+      if(M.host)$('go').onclick=()=>{wrClose();hostStart()}}}
+  wrChat();
 }
 const UID=/^[a-z0-9]{1,12}$/;
 /* rebuild a state message from the room field by field: only known phases, finite numbers, short names */
@@ -1006,10 +1154,10 @@ function clean(d){if(!['lobby','round','result','final'].includes(d.phase))retur
 const presOf=p=>p&&(p.presence||p.state||p.data||p);
 async function enter(room,code,host){
   if(M.sub){clearInterval(M.tick);try{M.sub.leave&&M.sub.leave()}catch(e){}}
-  M.code=code;M.host=host;M.peers={};M.st=null;M.myGuess=null;M.hostUid=null;M.said='';M.lost=0;M.lastRx=Date.now();
+  M.code=code;M.host=host;M.peers={};M.st=null;M.chat=[];M.chatN=0;M.log=new Map();M.myGuess=null;M.hostUid=null;M.said='';M.lost=0;M.lastRx=Date.now();
   const sub=room.join?await room.join('melach-'+code):room;M.sub=sub;
   sub.onPeers(list=>{const arr=Array.isArray(list)?list:Object.values(list||{});const next={};
-    for(const p of arr){const pr=presOf(p);if(pr&&UID.test(pr.uid)&&pr.name&&pr.uid!==M.uid)next[pr.uid]={uid:pr.uid,name:String(pr.name).slice(0,16),r:+pr.r||0,x:pr.x==null?null:+pr.x,y:pr.y==null?null:+pr.y}}
+    for(const p of arr){const pr=presOf(p);if(pr&&UID.test(pr.uid)&&pr.name&&pr.uid!==M.uid)next[pr.uid]={uid:pr.uid,name:String(pr.name).slice(0,16),r:+pr.r||0,x:pr.x==null?null:+pr.x,y:pr.y==null?null:+pr.y};chatIn(pr.uid,next[pr.uid].name,pr.c)}
     M.peers=next;
     if(M.host&&M.st){M.st.names=Object.assign({},M.st.names,players());broadcast(true)}
     if(!M.st||M.st.phase==='lobby')multiRender();else extra.innerHTML=`<h2>${M.st.phase==='final'?'תוצאות סופיות':'טבלת הניקוד'}</h2>${board()}`});
@@ -1021,8 +1169,8 @@ async function enter(room,code,host){
   clearInterval(M.tick);M.tick=setInterval(()=>{if(M.host)broadcast();uiTick()},250);
   say(host?`נפתח חדר ${code}. תנו לחברים את הקוד.`:`הצטרפתם לחדר ${code}.`);
 }
-function pushPresence(){const g=M.myGuess;try{M.sub&&M.sub.presence({uid:M.uid,name:M.name,r:g?g.r:0,x:g?g.x:null,y:g?g.y:null})}catch(e){}}
-function leave(){clearInterval(M.tick);clearTimeout(M.hostTimer);try{M.sub&&M.sub.leave&&M.sub.leave()}catch(e){}M.sub=null;M.st=null;M.myGuess=null;multiLobby();drawFx()}
+function pushPresence(){const g=M.myGuess;try{M.sub&&M.sub.presence({uid:M.uid,name:M.name,r:g?g.r:0,x:g?g.x:null,y:g?g.y:null,c:M.chat||[]})}catch(e){}}
+function leave(){wrClose();clearInterval(M.tick);clearTimeout(M.hostTimer);try{M.sub&&M.sub.leave&&M.sub.leave()}catch(e){}M.sub=null;M.st=null;M.myGuess=null;multiLobby();drawFx()}
 /* host logic: the host's page is the referee and broadcasts the whole state */
 let lastB=0;
 function players(){const n={[M.uid]:M.name};for(const u in M.peers)n[u]=M.peers[u].name;return n}
@@ -1067,23 +1215,8 @@ function board(){const st=M.st;const names=st.names||{},tot=st.tot||{};const ids
 function multiRender(){
   const st=M.st;
   const sayOnce=t=>{const k=st.phase+st.r;if(M.said!==k){M.said=k;say(t)}};
-  if(!st){render(play,`<h2>חדר ${esc(M.code)}</h2><p class="hint">מחכים למארח של החדר… אם זה לוקח זמן, בדקו שהקוד נכון.</p><div class="row"><button class="btn" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;extra.innerHTML=peersHtml();return}
-  if(st.phase==='lobby'){
-    const o=M.host?M:st,pool=mPool(o),cnt=pool.length,L=LVLS[(o.lvl||2)-1],regName=o.reg==='all'?'כל הארץ':`מחוז ${DN[o.reg]}`;
-    const seg=(id,lab,vals,cur,txt)=>`<div class="opt" role="group" aria-label="${lab}"><span>${lab}</span><div class="seg">${vals.map(v=>`<button class="btn${v===cur?' pri':''}" data-o="${id}" data-v="${v}" aria-pressed="${v===cur}">${txt(v)}</button>`).join('')}</div></div>`;
-    const sum=`<p class="oSum"><b>${L.e} ${esc(L.n)}</b> (${esc(L.d)}) · <b>${esc(regName)}</b> · <b>${+o.rounds}</b> סיבובים · <b>${+o.secs}</b> שניות לסיבוב${o.hint?' · עם רמז':' · בלי רמז'}</p>`;
-    const opts=M.host?`<div class="opts"><div class="opt"><span><label for="oReg">אזור</label></span><select id="oReg"><option value="all"${o.reg==='all'?' selected':''}>כל הארץ</option>${Object.keys(DN).map(k=>`<option value="${k}"${o.reg===k?' selected':''}>מחוז ${esc(DN[k])}</option>`).join('')}</select></div>
-      <div class="opt" role="group" aria-label="רמת קושי"><span>רמת קושי</span><div class="lvls">${LVLS.map((l,i)=>`<button class="lvb${o.lvl===i+1?' on':''}" data-o="lvl" data-v="${i+1}" aria-pressed="${o.lvl===i+1}"><span class="le" aria-hidden="true">${l.e}</span><b>${i+1}. ${esc(l.n)}</b><small>${esc(l.d)}</small></button>`).join('')}</div></div>
-      ${seg('rounds','מספר סיבובים',MROUNDS,o.rounds,v=>v)}
-      ${seg('secs','זמן לכל סיבוב',MSECS,o.secs,v=>v+' שנ׳')}
-      ${seg('hint','רמז (מה זה ובאיזה מחוז)',[1,0],o.hint,v=>v?'עם רמז':'בלי רמז')}
-      <p class="oSum">${cnt?`${fmt(cnt)} שאלות אפשריות (${L.cats.map(c=>`${CATS[c]}: ${fmt(pool.filter(it=>it.c===c).length)}`).filter(x=>!/: 0$/.test(x)).join(', ')})${cnt<o.rounds?`, אז יהיו רק ${cnt} סיבובים`:''}.`:'אין שאלות שמתאימות לבחירה הזאת. בחרו אזור או רמה אחרת.'}${o.reg!=='all'?' בתוך מחוז אחד הניקוד קשוח יותר, כי המרחקים קטנים.':''}</p></div>`:'';
-    render(play,`<h2>חדר משחק</h2><p class="hint">הקוד לחברים:</p><div class="big">${esc(M.code)}</div>${M.host?`${opts}<div class="row"><button class="btn pri" id="go"${cnt?'':' disabled'}>התחילו את המשחק</button><button class="btn" id="lv">יציאה</button></div>`:`<p class="hint">מחכים שהמארח יתחיל.</p>${sum}<div class="row"><button class="btn" id="lv">יציאה</button></div>`}`);
-    if(M.host){const upd=(k,v,f)=>{M[k]=v;Object.assign(M.st,mOpt(M));try{localStorage.setItem('melach-mopt',JSON.stringify(mOpt(M)))}catch(e){}hostSync();const n=f&&$(f)||play.querySelector(`[data-o="${k}"][data-v="${v}"]`);if(n)n.focus({preventScroll:true})};
-      $('oReg').onchange=e=>upd('reg',e.target.value,'oReg');
-      play.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o,v=b.dataset.v;upd(k,+v)});
-      $('go').onclick=hostStart}
-    $('lv').onclick=leave;extra.innerHTML=peersHtml();return}
+  if(!st||st.phase==='lobby'){if(mode==='multi')wrRender();extra.innerHTML=peersHtml();return}
+  wrClose();
   const t=IT.get(st.target);if(!t)return;
   if(st.phase==='round'){
     render(play,`<h3>סיבוב ${+st.r} מתוך ${+st.rounds}<span class="secs" id="ts" aria-hidden="true">${+st.secs}</span></h3><div class="timer" aria-hidden="true"><i id="tb" style="width:100%"></i></div><h2 class="q"><span class="k">${itemVerb(t)}</span> <span class="n">${esc(t.n)}</span></h2>${st.hint?`<p class="hint">${esc(itemHint(t))}</p>`:''}<p class="res" id="gst">${t.lines?'דקרו על הקו במפה.':'דקרו את המקום במפה.'}</p><div class="row"><button class="btn sm" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;
@@ -1103,7 +1236,7 @@ function peersHtml(){const n=players();const ids=Object.keys(n);
 
 /* ---------- tabs ---------- */
 let booted=false;
-function setMode(m){if(booted&&m===mode){sheetOpen(false);return}booted=true;mode=m;$('tSolo').setAttribute('aria-pressed',m==='solo');$('tRoad').setAttribute('aria-pressed',m==='roads');$('reset').textContent=m==='roads'?'איפוס ההתקדמות בכבישים':'איפוס ההתקדמות בסולו';$('tDaily').setAttribute('aria-pressed',m==='daily');$('tMulti').setAttribute('aria-pressed',m==='multi');
+function setMode(m){if(booted&&m===mode){sheetOpen(false);if(m==='multi'&&!M.sub)popShow('choose');return}popHide();booted=true;mode=m;$('tSolo').setAttribute('aria-pressed',m==='solo');$('tRoad').setAttribute('aria-pressed',m==='roads');$('reset').textContent=m==='roads'?'איפוס ההתקדמות בכבישים':'איפוס ההתקדמות בסולו';$('tDaily').setAttribute('aria-pressed',m==='daily');$('tMulti').setAttribute('aria-pressed',m==='multi');{const t=$('tNow');if(t)t.textContent={solo:'כיבוש לבד',roads:'מלך הכביש',daily:'אתגר יומי',multi:'מול חברים'}[m]||''}
   $('reset').hidden=m!=='solo'&&m!=='roads';$('rank').hidden=m!=='solo'&&m!=='roads';$('peekLv').hidden=m!=='solo'&&m!=='roads';clearInterval(DY.tick);hideStamp();delete extra.dataset.peek;delete extra.dataset.pct;sheetOpen(false);
   if(m==='roads'){if(M.sub)leave();cur=null;roadNext()}else if(m==='solo'){rcur=null;if(M.sub)leave();learn.sel?learnNext():soloNext()}else if(m==='daily'){if(M.sub)leave();cur=null;DY.reveal=false;dailyRender();DY.tick=setInterval(dailyTick,1000);if(dDone())fitTo(DY.list)}else{cur=null;if(M.sub)multiRender();else multiLobby()}paintTerr();paint(true)}
 
@@ -1124,11 +1257,23 @@ function homeOpen(){const h=$('home');const l=lvAt(solo.xp);
   h.innerHTML=`<div class="hm"><div class="hmT"><div class="hmHead"><div class="mini">${map}</div><h2 id="homeT">מלח הארץ</h2><p>כובשים את הארץ, יישוב אחרי יישוב. במה משחקים היום?</p><div class="hmLv"><b>${l}</b>דרגה ${l}: ${esc(LEVELS[l-1])}</div></div>
   <ul class="modes">${MODES.map(o=>`<li><button class="mode" data-m="${o.m}" style="--c:${o.c}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${o.i}</svg></span><b>${o.t}</b><span>${o.d}</span><em>${modeStat(o.m)}</em></button></li>`).join('')}</ul>
   <p class="hmNote">אפשר לחזור לכאן בכל רגע עם הכפתור „בית”.</p></div><div class="hmMap">${map}</div></div>`;
-  homeBack=document.activeElement;h.hidden=false;document.body.style.overflow='hidden';
+  homeBack=document.activeElement;if(homeT){clearTimeout(homeT);homeT=0}h.classList.remove('closing');h.hidden=false;document.body.style.overflow='hidden';
   h.querySelectorAll('.mode').forEach(b=>b.onclick=()=>homeClose(b.dataset.m));
   const f=h.querySelector(`.mode[data-m="${mode}"]`)||h.querySelector('.mode');if(f)f.focus({preventScroll:true});
   say('מסך הבית. בחרו משחק.')}
-function homeClose(m){const h=$('home');h.hidden=true;document.body.style.overflow='';if(m){booted&&m===mode?0:setMode(m);requestAnimationFrame(fitAll)}play.focus({preventScroll:true})}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');let homeT=0;
+function homeClose(m){const h=$('home');if(h.hidden||h.classList.contains('closing'))return;document.body.style.overflow='';
+  const fin=()=>{h.hidden=true;h.classList.remove('closing');homeT=0};
+  if(calm.matches)fin();else{h.classList.add('closing');homeT=setTimeout(fin,200)}
+  if(m){booted&&m===mode?0:setMode(m);requestAnimationFrame(()=>glide(fitAll));play.classList.remove('enter');void play.offsetWidth;play.classList.add('enter')}
+  play.focus({preventScroll:true})}
+/* glide: run a view change, then animate from the old view to the new one (stops as soon as the player touches the map) */
+let glideRaf=0;
+function glide(fn){cancelAnimationFrame(glideRaf);const a={...vb};fn();const b={...vb};if(calm.matches)return;
+  const t0=performance.now(),D=380,ease=t=>1-Math.pow(1-t,3);
+  const step=now=>{const t=Math.min(1,(now-t0)/D),e=ease(t);setVB({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e});if(t<1)glideRaf=requestAnimationFrame(step)};
+  setVB(a);glideRaf=requestAnimationFrame(step)}
+['pointerdown','wheel','keydown'].forEach(ev=>svg.addEventListener(ev,()=>cancelAnimationFrame(glideRaf),{passive:true,capture:true}));
 $('home').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();homeClose(null)}
   if(e.key==='Tab'){const b=[...$('home').querySelectorAll('.mode')];const i=b.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();b[b.length-1].focus()}else if(!e.shiftKey&&i===b.length-1){e.preventDefault();b[0].focus()}}});
 $('tHome').onclick=homeOpen;
