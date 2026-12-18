@@ -421,7 +421,7 @@ const S=DATA.s.map(r=>({id:r[0],name:r[1],d:r[2],f:r[3],pop:r[4],lat:r[5],lon:r[
 const byId=new Map(S.map(s=>[s.id,s]));
 const DN=DATA.districts;
 const KEY='melach-solo-v2',NKEY='melach-name';
-const TOL=5,ROUND_MS=10000,KM_Y=1.112; /* 1 map unit north-south = 1.112 km */
+const TOL=5,ROUND_MS=10000,TAPPX=12,KM_Y=1.112; /* 1 map unit north-south = 1.112 km */
 const PCOL=['#d4f24a','#ff7a3d','#7fe3d4','#ff4f8b','#ff9de2','#b08cff','#ffffff','#ffb347'];
 const LEVELS=['תיירים','מטיילים','סיירים','נווטים','מודדים','קרטוגרפים','מגלי ארצות','יודעי ארץ','מושלים','מלח הארץ'];
 const DIRS=['צפונית','צפון־מזרחית','מזרחית','דרום־מזרחית','דרומית','דרום־מערבית','מערבית','צפון־מערבית'];
@@ -431,6 +431,12 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const $=id=>document.getElementById(id);
 const latOf=p=>33.4-p.y/100,lonOf=p=>34.2+p.x/(C*100);
 /* km and compass direction from point a to point b (both have x,y) */
+/* precise conquest (18 Dec): a settlement is conquered only by a tap inside its built-up outline,
+   with a small finger margin of TAPPX screen pixels, never more than about 1 km (zoom in to aim) */
+const tapTol=()=>Math.min(TAPPX/ppu(),0.9);
+function inShape(id,p){const el=shps.get(id);if(!el||!el.isPointInFill)return null;const pt=svg.createSVGPoint();
+  const at=(x,y)=>{pt.x=x*100;pt.y=y*100;try{return el.isPointInFill(pt)}catch(e){return null}};
+  if(at(p.x,p.y))return 2;const r=tapTol();for(let k=0;k<12;k++){const a=k*Math.PI/6;if(at(p.x+r*Math.cos(a),p.y+r*Math.sin(a)))return 1}return 0}
 function vec(a,b){const dn=(latOf(b)-latOf(a))*111.2,de=(lonOf(b)-lonOf(a))*94.6;const km=Math.hypot(dn,de);const ang=(Math.atan2(de,dn)*180/Math.PI+360)%360;return {km,dir:DIRS[Math.round(ang/45)%8]}}
 const kmXY=(s,p)=>vec(s,p).km;
 function typeOf(s){if(s.f<300)return s.pop>=20000?'עיר':'יישוב עירוני';return {310:'מושב',320:'מושב שיתופי',330:'קיבוץ',370:'יישוב קהילתי',340:'כפר נוער או מוסד',350:'יישוב כפרי',450:'כפר'}[s.f]||'יישוב'}
@@ -546,7 +552,7 @@ function ringSvg(t,r){r=r.toFixed(3);return `<circle class="ring o" cx="${t.x}" 
 function pinSvg(p,col,u){return `<circle class="pin" cx="${p.x}" cy="${p.y}" r="${(6/u).toFixed(3)}" style="fill:${col}"/>`}
 function drawFx(){
   const u=ppu();let h='';
-  if(mode==='solo'&&cur&&cur.done){const t=cur.target;h+=`<line class="guess" x1="${cur.guess.x}" y1="${cur.guess.y}" x2="${t.x}" y2="${t.y}"/>${ringSvg(t,Math.max(TOL/KM_Y,12/u))}`+pinSvg(cur.guess,'var(--you)',u)}
+  if(mode==='solo'&&cur&&cur.done){const t=cur.target;h+=`<line class="guess" x1="${cur.guess.x}" y1="${cur.guess.y}" x2="${t.x}" y2="${t.y}"/>${ringSvg(t,12/u)}`+pinSvg(cur.guess,'var(--you)',u)}
   if(mode==='daily')h+=dailyFx(u);
   if(mode==='roads')h+=roadFx(u);
   if(mode==='multi'&&M.st){const st=M.st;
@@ -554,7 +560,7 @@ function drawFx(){
     if((st.phase==='result'||st.phase==='final')&&st.res&&st.target){const t=byId.get(st.target);
       h+=ringSvg(t,12/u);
       st.res.forEach(r=>{if(r.x==null)return;h+=`<line class="guess" x1="${r.x}" y1="${r.y}" x2="${t.x}" y2="${t.y}"/>`+pinSvg(r,colOf(r.uid),u)})}}
-  if(kbOn&&kb){const a=14/u,r=(TOL/KM_Y).toFixed(3),d=`M${kb.x-a} ${kb.y}H${kb.x+a}M${kb.x} ${kb.y-a}V${kb.y+a}`;
+  if(kbOn&&kb){const a=14/u,r=((mode==='roads'?rTol():mode==='solo'?tapTol()*KM_Y:TOL)/KM_Y).toFixed(3),d=`M${kb.x-a} ${kb.y}H${kb.x+a}M${kb.x} ${kb.y-a}V${kb.y+a}`;
     h+=`<path class="kb o" d="${d}"/><path class="kb" d="${d}"/><circle class="kb o" cx="${kb.x}" cy="${kb.y}" r="${r}"/><circle class="kb" cx="${kb.x}" cy="${kb.y}" r="${r}"/>`}
   gFx.innerHTML=h;
 }
@@ -628,17 +634,17 @@ function setFocus(val){if(val[0]==='c'){solo.fc=+val.slice(1);solo.fd=0}else{sol
 function hookSel(){const s=$('fd');if(s)s.onchange=()=>setFocus(s.value)}
 function soloRender(){
   const s=cur.target;
-  render(play,`${focusSel()}<h2 class="q"><span class="k">איפה נמצא</span> <span class="n">${esc(s.name)}</span></h2><p class="hint">${esc(typeOf(s))} במחוז ${esc(DN[s.d])}${council(s)?`, מועצה אזורית ${esc(council(s))}`:''}.${solo.tries<3?` דקרו את המקום במפה. עד ${TOL} ק״מ, היישוב נכבש.`:''}</p><p class="res" id="res">${solo.streak>1?`רצף של ${solo.streak} פגיעות. המשיכו כך!`:''}</p><div class="row" id="acts"><button class="btn" id="skip">דלגו ליישוב אחר</button></div>`);
+  render(play,`${focusSel()}<h2 class="q"><span class="k">איפה נמצא</span> <span class="n">${esc(s.name)}</span></h2><p class="hint">${esc(typeOf(s))} במחוז ${esc(DN[s.d])}${council(s)?`, מועצה אזורית ${esc(council(s))}`:''}.${solo.tries<3?` דקרו בתוך השטח של היישוב במפה כדי לכבוש אותו. הגדילו את המפה כדי לדייק.`:''}</p><p class="res" id="res">${solo.streak>1?`רצף של ${solo.streak} פגיעות. המשיכו כך!`:''}</p><div class="row" id="acts"><button class="btn" id="skip">דלגו ליישוב אחר</button></div>`);
   hookSel();$('skip').onclick=soloNext;soloExtra();
   say(`איפה נמצא ${s.name}? ${typeOf(s)} במחוז ${DN[s.d]}.`);
 }
 function soloTap(p){
   if(!cur||cur.done)return;
-  const s=cur.target,v=vec(p,s),km=v.km,ok=km<=TOL;cur.done=true;cur.guess={x:+p.x.toFixed(2),y:+p.y.toFixed(2)};cur.ok=ok;
+  const s=cur.target,v=vec(p,s),km=v.km,near=Math.hypot(p.x-s.x,p.y-s.y)<=tapTol(),hit=Math.max(inShape(s.id,p)||0,near?1:0),ok=hit>0; /* inside the outline, or on the settlement's own dot */cur.done=true;cur.guess={x:+p.x.toFixed(2),y:+p.y.toFixed(2)};cur.ok=ok;
   const lv0=lvAt(solo.xp),cc0=new Set(crownCouncils()),cd0=new Set(crownDistricts());
   solo.tries++;let gain=[];
   if(ok){solo.hits++;solo.got[s.id]=1;solo.streak++;solo.best=Math.max(solo.best,solo.streak);
-    const prec=Math.round(50*(1-km/TOL)),rare=s.pop<1000?30:s.pop<5000?15:0,mult=1+Math.min(solo.streak-1,9)*.1;
+    const prec=hit===2?50:25,rare=s.pop<1000?30:s.pop<5000?15:0,mult=1+Math.min(solo.streak-1,9)*.1;
     const xp=Math.round((100+prec+rare)*mult);solo.xp+=xp;
     gain.push(`+${fmt(xp)} ניסיון`);if(prec>=40)gain.push('דקירה מדויקת');if(rare)gain.push('יישוב קטן, בונוס');if(mult>1)gain.push(`רצף ×${mult.toFixed(1)}`);
   }else{solo.streak=0;if(!solo.again.includes(s.id))solo.again.push(s.id)}
@@ -647,8 +653,8 @@ function soloTap(p){
   const crowns=[...newC.map(c=>`כתר! כל מועצה אזורית ${DATA.councils[c]} שלכם`),...newD.map(d=>`כתר! כל מחוז ${DN[d]} שלכם`)];
   if(lv1>lv0)gain.push(`עליתם לדרגה ${lv1}: ${LEVELS[lv1-1]}`);
   const res=$('res');res.className='res '+(ok?'good':'bad');
-  res.textContent=ok?`פגיעה! ${km.toFixed(1)} ק״מ מהמקום. ${s.name} נכבש.`:`החטאה של ${km.toFixed(1)} ק״מ: ${s.name} נמצא ${v.dir} לדקירה שלכם. הטבעת מסמנת את המקום, והוא יחזור אליכם בהמשך.`;
-  res.insertAdjacentHTML('beforebegin',`<p class="km ${ok?'good':'bad'}" aria-hidden="true">${km.toFixed(1)}<small>ק״מ</small></p>`);play.classList.add('done');
+  res.textContent=ok?`פגיעה בתוך ${s.name}! היישוב נכבש.`:`החטאה של ${km.toFixed(1)} ק״מ: ${s.name} נמצא ${v.dir} לדקירה שלכם. כדי לכבוש צריך לדקור בתוך השטח של היישוב. הטבעת מסמנת את המקום, והוא יחזור אליכם בהמשך.`;
+  res.insertAdjacentHTML('beforebegin',ok?`<p class="km good" aria-hidden="true">בול!</p>`:`<p class="km bad" aria-hidden="true">${km.toFixed(1)}<small>ק״מ</small></p>`);play.classList.add('done');
   res.insertAdjacentHTML('afterend',`<div class="gain">${gain.map(g=>`<span>${esc(g)}</span>`).join('')}${crowns.map(g=>`<span class="cr">${esc(g)}</span>`).join('')}</div>`);
   $('acts').innerHTML=`<button class="btn pri" id="nx">היישוב הבא</button>`;
   $('nx').onclick=soloNext;
@@ -670,12 +676,14 @@ function soloExtra(){
   <div class="prog"><div><b>${fmt(n)}</b><span>מתוך ${fmt(S.length)} יישובים</span></div><div><b>${pct.toFixed(1)}%</b><span>מהארץ</span></div><div class="g"><b>${fmt(cc.length+cd.length)}</b><span>כתרים</span></div><div><b>${solo.tries?Math.round(solo.hits/solo.tries*100):0}%</b><span>דיוק</span></div><div><b>${fmt(solo.best)}</b><span>רצף שיא</span></div></div>
   <h4>הכי קרובים לכתר</h4>${near.length?`<ul class="near">${near.map(x=>`<li><span>מועצה אזורית ${esc(DATA.councils[x.c])}: עוד ${fmt(x.left)} ${x.left===1?'יישוב':'יישובים'}</span><div class="bar" aria-hidden="true"><i style="width:${(x.g/x.t*100).toFixed(1)}%"></i></div><button class="btn sm" data-c="${x.c}" aria-label="התמקדו במועצה האזורית ${esc(DATA.councils[x.c])}">התמקדו</button></li>`).join('')}</ul>`:'<p class="hint">כבשו יישוב באחת המועצות האזוריות, והיא תופיע כאן. מי שכובש את כל היישובים במועצה מקבל עליה כתר.</p>'}
   ${cc.length?`<h4>הכתרים שלכם</h4><ul class="crowns">${cc.map(c=>`<li>${esc(DATA.councils[c])}</li>`).join('')}${cd.map(d=>`<li>מחוז ${esc(DN[d])}</li>`).join('')}</ul>`:''}
-  <details><summary>איך צוברים ניסיון וכתרים</summary><p>כל יישוב שנכבש שווה 100 נקודות ניסיון, ועוד עד 50 על דקירה מדויקת ועד 30 על יישוב קטן. רצף פגיעות מכפיל את הניקוד עד פי 1.9. כתר מקבלים על מועצה אזורית או מחוז שכל היישובים בהם נכבשו, והשטח שלהם נצבע בזהב.</p></details>`;
+  <details><summary>איך צוברים ניסיון וכתרים</summary><p>כל יישוב שנכבש שווה 100 נקודות ניסיון, ועוד 50 על דקירה בתוך היישוב (25 על נגיעה בשוליים שלו) ועד 30 על יישוב קטן. רצף פגיעות מכפיל את הניקוד עד פי 1.9. כתר מקבלים על מועצה אזורית או מחוז שכל היישובים בהם נכבשו, והשטח שלהם נצבע בזהב.</p></details>`;
   extra.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setFocus('c'+b.dataset.c);play.focus({preventScroll:true})});
 }
 
 /* ---------- מלך הכביש: conquer numbered roads (OpenStreetMap refs). Progress in its own save, XP shared with solo ---------- */
-const RKEY='melach-roads-v1',TOLR=3;
+const RKEY='melach-roads-v1',TOLR=0.8;
+/* roads: a tap on the line itself, with the same finger margin, at most TOLR km */
+const rTol=()=>Math.max(0.25,Math.min(tapTol()*KM_Y,TOLR));
 const RDEF={got:{},tries:0,hits:0,streak:0,best:0,again:[],turn:0,f:'all'};
 const RS=RQ.map(o=>{const pts=[];for(const part of o.p.split('M')){if(!part)continue;const n=part.match(/-?\d+/g).map(Number);let x=n[0],y=n[1];const line=[[x/10,y/10]];for(let i=2;i+1<n.length;i+=2){x+=n[i];y+=n[i+1];line.push([x/10,y/10])}pts.push(line)}
   return {r:o.r,n:o.n,d:o.d,p:o.p,b:o.b,lines:pts,nat:o.r<100,cat:o.r<100?'nat':o.r<1000?'reg':'loc'}});
@@ -716,17 +724,17 @@ function roadNext(){
   if(!pool.length){rcur=null;render(play,`${rSel()}<h2>כבשתם את ${esc(rFName())}!</h2><p class="hint">${roads.f==='all'?`כל ${fmt(RS.length)} הכבישים שלכם. אתם מלכי הכביש.`:'בחרו קבוצת כבישים אחרת כדי להמשיך.'}</p>`);rHook();roadExtra();paint(true);return}
   hideStamp();rcur={road:rPick(pool),done:false};saveRoads();
   const o=rcur.road;
-  render(play,`${rSel()}<h2 class="q"><span class="k">איפה עובר</span> <span class="n">כביש ${o.r}</span></h2><p class="hint">${rKind(o)}, רובו במחוז ${esc(DN[o.d])}.${roads.tries<3?` דקרו נקודה כלשהי על הכביש. עד ${TOLR} ק״מ ממנו, הכביש נכבש כולו.`:''}</p><p class="res" id="res">${roads.streak>1?`רצף של ${roads.streak} כבישים. המשיכו כך!`:''}</p><div class="row" id="acts"><button class="btn" id="skip">דלגו לכביש אחר</button></div>`);
+  render(play,`${rSel()}<h2 class="q"><span class="k">איפה עובר</span> <span class="n">כביש ${o.r}</span></h2><p class="hint">${rKind(o)}, רובו במחוז ${esc(DN[o.d])}.${roads.tries<3?` דקרו על הקו של הכביש עצמו, והוא נכבש כולו. הגדילו את המפה כדי לדייק.`:''}</p><p class="res" id="res">${roads.streak>1?`רצף של ${roads.streak} כבישים. המשיכו כך!`:''}</p><div class="row" id="acts"><button class="btn" id="skip">דלגו לכביש אחר</button></div>`);
   rHook();$('skip').onclick=roadNext;roadExtra();paint();
   say(`איפה עובר כביש ${o.r}? ${rKind(o)}, רובו במחוז ${DN[o.d]}.`);
 }
 function roadTap(p){
   if(!rcur||rcur.done)return;
-  const o=rcur.road,nr=nearOn(o,p),v=vec(p,nr),km=v.km,ok=km<=TOLR;
+  const o=rcur.road,nr=nearOn(o,p),v=vec(p,nr),km=v.km,tolr=rTol(),ok=km<=tolr;
   rcur.done=true;rcur.ok=ok;rcur.guess={x:+p.x.toFixed(2),y:+p.y.toFixed(2)};rcur.near=nr;
   const lv0=lvAt(solo.xp),c0=new Set(rCrowns());roads.tries++;const gain=[];
   if(ok){roads.hits++;roads.got[o.r]=1;roads.streak++;roads.best=Math.max(roads.best,roads.streak);
-    const prec=Math.round(50*(1-km/TOLR)),reg=o.cat==='loc'?40:o.cat==='reg'?25:0,mult=1+Math.min(roads.streak-1,9)*.1,xp=Math.round((120+prec+reg)*mult);
+    const prec=Math.round(50*Math.max(0,1-km/tolr)),reg=o.cat==='loc'?40:o.cat==='reg'?25:0,mult=1+Math.min(roads.streak-1,9)*.1,xp=Math.round((120+prec+reg)*mult);
     solo.xp+=xp;saveSolo();gain.push(`+${fmt(xp)} ניסיון`);if(prec>=40)gain.push('דקירה מדויקת');if(reg)gain.push(o.cat==='loc'?'כביש מקומי, בונוס':'כביש אזורי, בונוס');if(mult>1)gain.push(`רצף ×${mult.toFixed(1)}`)}
   else{roads.streak=0;if(!roads.again.includes(o.r))roads.again.push(o.r)}
   saveRoads();refreshRCrowns();
@@ -757,7 +765,7 @@ function roadExtra(){
   <div class="prog"><div><b>${fmt(n)}</b><span>מתוך ${fmt(RS.length)} כבישים</span></div><div><b>${pct.toFixed(1)}%</b><span>מהכבישים</span></div><div class="g"><b>${fmt(cr.length)}</b><span>כתרים</span></div><div><b>${roads.tries?Math.round(roads.hits/roads.tries*100):0}%</b><span>דיוק</span></div><div><b>${fmt(roads.best)}</b><span>רצף שיא</span></div></div>
   <h4>הכי קרובים לכתר</h4>${near.length?`<ul class="near">${near.map(x=>`<li><span>${esc(rGName(x.k))}: עוד ${fmt(x.left)} ${x.left===1?'כביש':'כבישים'}</span><div class="bar" aria-hidden="true"><i style="width:${(x.g/x.t*100).toFixed(1)}%"></i></div><button class="btn sm" data-f="${x.k[0]==='d'?x.k.slice(1):x.k}">התמקדו</button></li>`).join('')}</ul>`:'<p class="hint">כבשו כביש אחד, והקבוצה שלו תופיע כאן.</p>'}
   ${cr.length?`<h4>הכתרים שלכם</h4><ul class="crowns">${cr.map(k=>`<li>${esc(rGName(k))}</li>`).join('')}</ul>`:''}
-  <details><summary>איך משחקים במלך הכביש</summary><p>מופיע מספר של כביש, ודוקרים נקודה כלשהי שהוא עובר בה. עד ${TOLR} ק״מ מהכביש, הוא נכבש ונצבע במפה. כל כביש שווה 120 נקודות ניסיון, ועוד עד 50 על דקירה מדויקת, 25 על כביש אזורי ו־40 על כביש מקומי. הרצף מכפיל עד פי 1.9, והניסיון מצטרף לדרגה שלכם מהיישובים. כתרים: כל הכבישים הארציים (התואר "מלך הכביש"), כל הכבישים האזוריים, כל הכבישים המקומיים, וכל הכבישים של מחוז.</p><p>${fmt(RS.length)} כבישים ממוספרים: כל ${fmt(RG.nat.length)} הכבישים הארציים, ${fmt(RG.reg.length)} כבישים אזוריים ו־${fmt(RG.loc.length)} כבישים מקומיים, לפי מספרי הכבישים ב־OpenStreetMap. בכבישים מקומיים מסומן במפה לפעמים רק הקטע הראשי.</p></details>`;
+  <details><summary>איך משחקים במלך הכביש</summary><p>מופיע מספר של כביש, ודוקרים על הקו שלו עצמו (עם מרווח קטן לאצבע, עד כ־${TOLR} ק״מ כשהמפה מוגדלת). אז הוא נכבש ונצבע במפה. כל כביש שווה 120 נקודות ניסיון, ועוד עד 50 על דקירה מדויקת, 25 על כביש אזורי ו־40 על כביש מקומי. הרצף מכפיל עד פי 1.9, והניסיון מצטרף לדרגה שלכם מהיישובים. כתרים: כל הכבישים הארציים (התואר "מלך הכביש"), כל הכבישים האזוריים, כל הכבישים המקומיים, וכל הכבישים של מחוז.</p><p>${fmt(RS.length)} כבישים ממוספרים: כל ${fmt(RG.nat.length)} הכבישים הארציים, ${fmt(RG.reg.length)} כבישים אזוריים ו־${fmt(RG.loc.length)} כבישים מקומיים, לפי מספרי הכבישים ב־OpenStreetMap. בכבישים מקומיים מסומן במפה לפעמים רק הקטע הראשי.</p></details>`;
   extra.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const s=$('rf');if(s){s.value=b.dataset.f;s.onchange()}play.focus({preventScroll:true})});
 }
 refreshRCrowns();
@@ -980,8 +988,8 @@ function setMode(m){if(booted&&m===mode){sheetOpen(false);return}booted=true;mod
 
 /* ---------- start screen ---------- */
 const MODES=[
- {m:'solo',c:'var(--you)',t:'כיבוש לבד',d:'מופיע שם של יישוב, ואתם דוקרים איפה הוא. עד 5 ק״מ, הוא שלכם.',i:'<path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/>'},
- {m:'roads',c:'#ff7a45',t:'מלך הכביש',d:'מופיע מספר של כביש, ואתם דוקרים נקודה שהוא עובר בה.',i:'<path d="M9 3 5 21M15 3l4 18M12 5v2M12 11v2M12 17v2"/>'},
+ {m:'solo',c:'var(--you)',t:'כיבוש לבד',d:'מופיע שם של יישוב. דקירה בתוך השטח שלו, והוא שלכם.',i:'<path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/>'},
+ {m:'roads',c:'#ff7a45',t:'מלך הכביש',d:'מופיע מספר של כביש, ואתם דוקרים על הקו שלו.',i:'<path d="M9 3 5 21M15 3l4 18M12 5v2M12 11v2M12 17v2"/>'},
  {m:'daily',c:'#f5a400',t:'אתגר יומי',d:'אותם 5 יישובים לכולם, פעם ביום. השוו תוצאות עם חברים.',i:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'},
  {m:'multi',c:'var(--good)',t:'מול חברים',d:'פותחים חדר עם קוד, וכל סיבוב מי שקרוב יותר מנצח.',i:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.8 0 5 1.4 5 4.4"/>'}];
 function modeStat(m){
