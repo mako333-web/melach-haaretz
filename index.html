@@ -212,7 +212,7 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
  .tabs{margin:0;display:grid;grid-template-columns:repeat(4,1fr)}
  .tabs button{padding:0 4px;font-size:15px}
  .mapwrap{top:0}
- .side{max-height:calc(100vh - 250px)}
+ .side{max-height:calc(100vh - 150px)}
 }
 @media (max-width:600px){
  .tabs button{font-size:14px;padding:0 4px}
@@ -318,14 +318,58 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
   #rankSlot .rank{margin:0}
 }
 
+
+/* ===== start screen (18 Dec): pick a game mode when the app opens ===== */
+.home{position:fixed;inset:0;z-index:9;overflow:auto;background:radial-gradient(120% 90% at 20% 30%,var(--mapHi),var(--mapSea) 70%);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+.home[hidden]{display:none}
+.hm{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.hmT h2{font:800 clamp(44px,7vw,76px)/1 Rubik,sans-serif;color:var(--you);margin:0;letter-spacing:-.01em}
+.hmT p{font-size:18px;color:var(--ink);margin:8px 0 0;max-width:30em}
+.hmLv{display:inline-flex;align-items:center;gap:10px;margin-top:14px;background:var(--panel);border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 3px 0 #0000000f;font-weight:600}
+.hmLv b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--ink);font:800 17px/1 Rubik,sans-serif;box-shadow:inset 0 -3px 0 #0002}
+.modes{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;width:100%;height:100%;background:var(--panel);border-radius:22px;padding:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--c),#000 30%);border:2px solid color-mix(in srgb,var(--c),#fff 55%);transition:transform .1s,box-shadow .1s}
+.mode:hover{transform:translateY(-2px)}
+.mode:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--c),#000 30%)}
+.mode:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.mode .ic{grid-row:span 3;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--c);color:#fff;box-shadow:inset 0 -4px 0 #0002}
+.mode .ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mode b{font:800 21px/1.15 Rubik,sans-serif;color:var(--ink)}
+.mode span{font-size:15px;color:var(--mut);line-height:1.35}
+.mode em{font-style:normal;font-size:14px;font-weight:600;color:color-mix(in srgb,var(--c),#000 35%);margin-top:4px}
+.hmMap{position:relative;height:min(78vh,700px)}
+.hmMap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 24px #16213e33)}
+.home svg .l{fill:var(--sand);stroke:var(--landLine);stroke-width:.6}
+.home svg .lk{fill:var(--lake)}
+.home svg circle{fill:var(--dot);opacity:.35}
+.home svg circle.g{fill:var(--you);opacity:1}
+.hmNote{font-size:13px;color:var(--mut);margin:14px 0 0}
+.hmHead{position:relative}.hmHead .mini{display:none;position:absolute;inset-inline-end:0;top:0;width:70px;height:140px}
+@media (max-width:860px){.hm{grid-template-columns:minmax(0,1fr);gap:0}.hmMap{display:none}.hmHead{padding-inline-end:80px;min-height:128px}.hmHead .mini{display:block}}
+@media (max-width:560px){.modes{grid-template-columns:minmax(0,1fr)}.hmT p{font-size:16px}.mode{padding:14px}}
+.tabs #tHome span{display:none}
+@media (min-width:861px){.tabs{grid-template-columns:auto repeat(4,1fr)!important}.tabs #tHome svg{display:block}.tabs #tHome{padding:0 10px}}
+@media (max-width:860px){.tabs #tHome span{display:inline}}
+/* ===== multiplayer host options ===== */
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:10px 0 4px}.opts>.opt:first-child,.opts>.opt:nth-child(2),.opts>.oSum{grid-column:1/-1}
+#play .big{font-size:clamp(34px,5vw,48px)}
+.opt{display:grid;gap:6px}
+.opt>span{font-size:14px;font-weight:600;color:var(--mut)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .btn{min-height:40px;padding:4px 12px;font-size:15px}
+.opts select{width:100%}
+.oSum{font-size:14px;color:var(--mut);margin:6px 0 0}
+.oSum b{color:var(--ink)}
 </style>
 </head>
 <body>
 <a class="skip" href="#play">דלגו ללוח המשחק</a>
+<div class="home" id="home" role="dialog" aria-modal="true" aria-labelledby="homeT" hidden></div>
 <header>
   <h1>מלח הארץ<small>כובשים את הארץ, יישוב אחרי יישוב</small></h1>
   <div class="rank" id="rank" aria-live="off"></div>
   <div class="tabs" role="group" aria-label="מצב משחק">
+    <button id="tHome" aria-label="מסך הבית: בחירת משחק"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h4v-6h4v6h4V10"/></svg><span>בית</span></button>
     <button id="tSolo" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/></svg><span>כיבוש לבד</span></button>
     <button id="tRoad" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 5 21M15 3l4 18M12 5v2M12 11v2M12 17v2"/></svg><span>מלך הכביש</span></button>
     <button id="tDaily" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>אתגר יומי</span></button>
@@ -781,19 +825,27 @@ $('reset').onclick=()=>mode==='roads'?openDlg(`<h2 id="dlgT">לאפס את הכ�
   d.querySelector('#no').onclick=closeDlg});
 
 /* ---------- multiplayer ---------- */
-const M={room:null,sub:null,code:'',host:false,uid:Math.random().toString(36).slice(2,10),name:'',peers:{},st:null,myGuess:null,tick:0,endAt:0,rounds:5,hostTimer:0,targets:[],warned:0};
+const M={room:null,sub:null,code:'',host:false,uid:Math.random().toString(36).slice(2,10),name:'',peers:{},st:null,myGuess:null,tick:0,endAt:0,rounds:5,secs:10,reg:'all',size:'all',hint:1,hostTimer:0,targets:[],warned:0};
+/* host options: region (district key or 'all'), settlement size, seconds per round, hint line on/off */
+const MSIZE={all:['כל היישובים',()=>1],big:['ערים (מעל 10,000)',s=>s.pop>=10000],mid:['בינוניים (2,000–10,000)',s=>s.pop>=2000&&s.pop<10000],small:['קטנים (עד 2,000)',s=>s.pop<2000]};
+const MSECS=[5,10,15,20],MROUNDS=[5,10,15];
+const mOpt=o=>({rounds:o.rounds,secs:o.secs,reg:o.reg,size:o.size,hint:o.hint});
+const mPool=o=>S.filter(s=>s.pop>0&&(o.reg==='all'||String(s.d)===o.reg)&&MSIZE[o.size][1](s));
+const mScale=o=>o.reg==='all'?30:15; /* km at which points drop to about 37%: stricter inside one district */
+const rms=()=>((M.st&&M.st.secs)||10)*1000;
+try{const o=JSON.parse(localStorage.getItem('melach-mopt')||'{}');if(MROUNDS.includes(o.rounds))M.rounds=o.rounds;if(MSECS.includes(o.secs))M.secs=o.secs;if(o.reg==='all'||DN[o.reg])M.reg=o.reg;if(MSIZE[o.size])M.size=o.size;if(o.hint===0||o.hint===1)M.hint=o.hint}catch(e){}
 try{M.name=localStorage.getItem(NKEY)||''}catch(e){}
 const colIn=(ids,uid)=>{const i=ids.sort().indexOf(uid);return PCOL[(i<0?0:i)%PCOL.length]};
 const colOf=uid=>colIn(Object.keys((M.st&&M.st.names)||{}),uid);
 let roomP=null;
 function getRoom(){if(!roomP)roomP=(window.claude&&window.claude.use?window.claude.use('room'):Promise.resolve(null)).catch(()=>null).then(r=>{if(!r)roomP=null;return r});return roomP}
 function multiLobby(msg){
-  render(play,`<h2>משחק מול חברים</h2><p class="hint">בכל סיבוב מופיע שם של יישוב, ולכל משתתף יש 10 שניות לדקור את המקום שלו. מי שהכי קרוב מקבל הכי הרבה נקודות: עד 1,000 לסיבוב, ופחות ככל שמתרחקים.</p>
+  render(play,`<h2>משחק מול חברים</h2><p class="hint">בכל סיבוב מופיע שם של יישוב, ולכל משתתף יש כמה שניות לדקור את המקום שלו. מי שהכי קרוב מקבל הכי הרבה נקודות: עד 1,000 לסיבוב, ופחות ככל שמתרחקים.</p>
   <div class="row"><label for="nm">השם שלכם:</label><input id="nm" maxlength="16" value="${esc(M.name)}" autocomplete="nickname"></div>
   <div class="row"><button class="btn pri" id="mk">פתחו חדר חדש</button></div>
   <div class="row"><label for="cd">או הצטרפו עם קוד:</label><input id="cd" inputmode="numeric" maxlength="4" style="width:6em" placeholder="1234" autocomplete="off"><button class="btn" id="jn">הצטרפו</button></div>
   <p class="res bad" id="err" role="status">${msg?esc(msg):''}</p>`);
-  extra.innerHTML=`<h2>איך משחקים עם חברים</h2><p class="hint">אחד המשתתפים פותח חדר ומקבל קוד בן 4 ספרות. שאר המשתתפים פותחים את אותו המשחק במכשיר שלהם, מקלידים את הקוד ומצטרפים. מי שפתח את החדר בוחר 5 או 10 סיבובים ומתחיל.</p><p class="hint">כדי שחברים יוכלו להיכנס, צריך לשתף איתם את המשחק דרך כפתור השיתוף של claude.ai.</p>`;
+  extra.innerHTML=`<h2>איך משחקים עם חברים</h2><p class="hint">אחד המשתתפים פותח חדר ומקבל קוד בן 4 ספרות. שאר המשתתפים פותחים את אותו המשחק במכשיר שלהם, מקלידים את הקוד ומצטרפים. מי שפתח את החדר בוחר אזור, סוג יישובים, מספר סיבובים וזמן לכל סיבוב, ומתחיל.</p><p class="hint">כדי שחברים יוכלו להיכנס, צריך לשתף איתם את המשחק דרך כפתור השיתוף של claude.ai.</p>`;
   const nm=$('nm'),err=$('err');
   const go=async host=>{if(M.busy)return;const name=nm.value.trim();if(!name){err.textContent='כתבו שם כדי שהחברים יזהו אתכם.';nm.focus();return}
     M.name=name;try{localStorage.setItem(NKEY,name)}catch(e){}
@@ -816,7 +868,8 @@ function clean(d){if(!['lobby','round','result','final'].includes(d.phase))retur
   const fx=v=>v==null||!Number.isFinite(+v)?null:+v;
   const res=Array.isArray(d.res)?d.res.filter(r=>r&&UID.test(r.uid)).map(r=>({uid:r.uid,name:String(r.name).slice(0,16),x:fx(r.x),y:fx(r.y),km:fx(r.km),pts:num(r.pts)})):null;
   const target=byId.has(+d.target)?+d.target:null;if(d.phase!=='lobby'&&target==null)return null;
-  return {code:d.code,host:d.host,phase:d.phase,rounds:Math.min(10,Math.max(1,num(d.rounds)||5)),r:num(d.r),target,left:Math.min(ROUND_MS,Math.max(0,num(d.left))),names,tot,res}}
+  const secs=MSECS.includes(+d.secs)?+d.secs:10,reg=d.reg==='all'||DN[d.reg]?String(d.reg):'all',size=MSIZE[d.size]?d.size:'all';
+  return {code:d.code,host:d.host,phase:d.phase,rounds:Math.min(20,Math.max(1,num(d.rounds)||5)),secs,reg,size,hint:d.hint===0?0:1,r:num(d.r),target,left:Math.min(secs*1000,Math.max(0,num(d.left))),names,tot,res}}
 const presOf=p=>p&&(p.presence||p.state||p.data||p);
 async function enter(room,code,host){
   if(M.sub){clearInterval(M.tick);try{M.sub.leave&&M.sub.leave()}catch(e){}}
@@ -830,7 +883,7 @@ async function enter(room,code,host){
   sub.on('state',d=>{if(M.host||!d||d.code!==M.code||!UID.test(d.host))return;
     if(M.hostUid&&d.host!==M.hostUid)return;const c=clean(d);if(!c)return;M.hostUid=d.host;M.lastRx=Date.now();if(M.lost){M.lost=0;M.st=null}recvState(c)});
   pushPresence();
-  if(host){M.st={code,host:M.uid,phase:'lobby',rounds:M.rounds,r:0,names:{},tot:{}};hostSync()}
+  if(host){M.st=Object.assign({code,host:M.uid,phase:'lobby',r:0,names:{},tot:{}},mOpt(M));hostSync()}
   else multiRender();
   clearInterval(M.tick);M.tick=setInterval(()=>{if(M.host)broadcast();uiTick()},250);
   say(host?`נפתח חדר ${code}. תנו לחברים את הקוד.`:`הצטרפתם לחדר ${code}.`);
@@ -844,14 +897,15 @@ function hostSync(){if(!M.st)return;M.st.names=Object.assign({},M.st.names,playe
 function broadcast(force){if(!M.st||!M.sub)return;const now=Date.now();if(!force&&now-lastB<900)return;lastB=now;
   const d=Object.assign({},M.st,{left:M.st.phase==='round'?Math.max(0,M.endAt-now):0});try{M.sub.emit('state',d)}catch(e){}}
 function hostStart(){
-  const pool=S.filter(s=>s.pop>0);const t=[];while(t.length<M.rounds){const s=rnd(pool);if(!t.includes(s.id))t.push(s.id)}
+  const pool=mPool(M).slice();const t=[];const n=Math.min(M.rounds,pool.length);while(t.length<n){t.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id)}
+  if(!t.length)return;M.rounds=t.length;Object.assign(M.st,mOpt(M));
   M.targets=t;M.st.tot={};for(const u in players())M.st.tot[u]=0;hostRound(1);
 }
-function hostRound(r){M.myGuess=null;M.warned=0;pushPresence();M.endAt=Date.now()+ROUND_MS;Object.assign(M.st,{phase:'round',r,rounds:M.rounds,target:M.targets[r-1],res:null});M.st.names=Object.assign({},M.st.names,players());
-  broadcast(true);multiRender();paint();clearTimeout(M.hostTimer);M.hostTimer=setTimeout(()=>hostResolve(r),ROUND_MS+900)}
+function hostRound(r){M.myGuess=null;M.warned=0;pushPresence();M.endAt=Date.now()+M.secs*1000;Object.assign(M.st,{phase:'round',r,rounds:M.rounds,target:M.targets[r-1],res:null});M.st.names=Object.assign({},M.st.names,players());
+  broadcast(true);multiRender();paint();clearTimeout(M.hostTimer);M.hostTimer=setTimeout(()=>hostResolve(r),M.secs*1000+900)}
 function hostResolve(r){
   if(!M.st||M.st.r!==r)return;const t=byId.get(M.st.target);const all=Object.assign({},M.peers);all[M.uid]={uid:M.uid,name:M.name,r:M.myGuess?M.myGuess.r:0,x:M.myGuess?M.myGuess.x:null,y:M.myGuess?M.myGuess.y:null};
-  const res=Object.values(all).map(p=>{const has=p.r===r&&Number.isFinite(p.x)&&Number.isFinite(p.y);const km=has?kmXY(t,p):null;const pts=has?Math.round(1000*Math.exp(-km/30)):0;return {uid:p.uid,name:p.name,x:has?p.x:null,y:has?p.y:null,km:km==null?null:+km.toFixed(1),pts}}).sort((a,b)=>b.pts-a.pts);
+  const res=Object.values(all).map(p=>{const has=p.r===r&&Number.isFinite(p.x)&&Number.isFinite(p.y);const km=has?kmXY(t,p):null;const pts=has?Math.round(1000*Math.exp(-km/mScale(M))):0;return {uid:p.uid,name:p.name,x:has?p.x:null,y:has?p.y:null,km:km==null?null:+km.toFixed(1),pts}}).sort((a,b)=>b.pts-a.pts);
   res.forEach(x=>{M.st.tot[x.uid]=(M.st.tot[x.uid]||0)+x.pts});
   Object.assign(M.st,{phase:r>=M.rounds?'final':'result',res});M.st.names=Object.assign({},M.st.names,players());
   broadcast(true);multiRender();paint();
@@ -867,7 +921,7 @@ function multiTap(p){const st=M.st;if(!st||st.phase!=='round'||Date.now()>M.endA
   const g=$('gst');if(g)g.textContent='הדקירה נקלטה. אפשר להזיז עד שהזמן נגמר.';say('הדקירה נקלטה.')}
 function uiTick(){const st=M.st;
   if(!M.host&&st&&!M.lost&&Date.now()-M.lastRx>8000){M.lost=1;render(play,`<h2>החיבור למארח אבד</h2><p class="hint">לא הגיע עדכון מהמארח כבר כמה שניות. אולי הוא סגר את המשחק. אפשר לחכות, או לצאת ולפתוח חדר חדש.</p><div class="row"><button class="btn" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;say('החיבור למארח אבד');return}
-  if(!st||st.phase!=='round')return;const left=Math.max(0,M.endAt-Date.now());const b=$('tb'),n=$('ts');if(b)b.style.width=(left/ROUND_MS*100).toFixed(1)+'%';if(n)n.textContent=Math.ceil(left/1000);
+  if(!st||st.phase!=='round')return;const left=Math.max(0,M.endAt-Date.now());const b=$('tb'),n=$('ts');if(b)b.style.width=(left/rms()*100).toFixed(1)+'%';if(n)n.textContent=Math.ceil(left/1000);
   if(left<=3000&&left>0&&!M.warned){M.warned=1;say('3 שניות')}
   if(left<=0){const g=$('gst');if(g&&!g.dataset.done){g.dataset.done=1;g.textContent=M.myGuess?'הזמן נגמר. מחכים לתוצאות…':'הזמן נגמר, לא הספקתם לדקור. מחכים לתוצאות…'}}}
 function board(){const st=M.st;const names=st.names||{},tot=st.tot||{};const ids=Object.keys(Object.assign({},names,tot));
@@ -877,13 +931,25 @@ function multiRender(){
   const sayOnce=t=>{const k=st.phase+st.r;if(M.said!==k){M.said=k;say(t)}};
   if(!st){render(play,`<h2>חדר ${esc(M.code)}</h2><p class="hint">מחכים למארח של החדר… אם זה לוקח זמן, בדקו שהקוד נכון.</p><div class="row"><button class="btn" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;extra.innerHTML=peersHtml();return}
   if(st.phase==='lobby'){
-    render(play,`<h2>חדר משחק</h2><p class="hint">הקוד לחברים:</p><div class="big">${esc(M.code)}</div>${M.host?`<div class="row" role="group" aria-label="מספר סיבובים"><span>מספר סיבובים:</span><button class="btn${M.rounds===5?' pri':''}" id="r5" aria-pressed="${M.rounds===5}">5</button><button class="btn${M.rounds===10?' pri':''}" id="r10" aria-pressed="${M.rounds===10}">10</button></div><div class="row"><button class="btn pri" id="go">התחילו את המשחק</button><button class="btn" id="lv">יציאה</button></div>`:`<p class="hint">מחכים שהמארח יתחיל (${+st.rounds||5} סיבובים).</p><div class="row"><button class="btn" id="lv">יציאה</button></div>`}`);
-    if(M.host){$('r5').onclick=()=>{M.rounds=5;M.st.rounds=5;hostSync();$('r5').focus()};$('r10').onclick=()=>{M.rounds=10;M.st.rounds=10;hostSync();$('r10').focus()};$('go').onclick=hostStart}
+    const o=M.host?M:st,cnt=mPool(o).length,regName=o.reg==='all'?'כל הארץ':`מחוז ${DN[o.reg]}`;
+    const seg=(id,lab,vals,cur,txt)=>`<div class="opt" role="group" aria-label="${lab}"><span>${lab}</span><div class="seg">${vals.map(v=>`<button class="btn${v===cur?' pri':''}" data-o="${id}" data-v="${v}" aria-pressed="${v===cur}">${txt(v)}</button>`).join('')}</div></div>`;
+    const sum=`<p class="oSum"><b>${esc(regName)}</b> · ${esc(MSIZE[o.size][0])} · <b>${+o.rounds}</b> סיבובים · <b>${+o.secs}</b> שניות לסיבוב${o.hint?' · עם רמז':' · בלי רמז'}</p>`;
+    const opts=M.host?`<div class="opts"><div class="opt"><span><label for="oReg">אזור</label></span><select id="oReg"><option value="all"${o.reg==='all'?' selected':''}>כל הארץ</option>${Object.keys(DN).map(k=>`<option value="${k}"${o.reg===k?' selected':''}>מחוז ${esc(DN[k])}</option>`).join('')}</select></div>
+      ${seg('size','אילו יישובים',Object.keys(MSIZE),o.size,v=>esc(MSIZE[v][0]))}
+      ${seg('rounds','מספר סיבובים',MROUNDS,o.rounds,v=>v)}
+      ${seg('secs','זמן לכל סיבוב',MSECS,o.secs,v=>v+' שנ׳')}
+      ${seg('hint','רמז (סוג היישוב והמחוז)',[1,0],o.hint,v=>v?'עם רמז':'בלי רמז')}
+      <p class="oSum">${cnt?`${fmt(cnt)} יישובים מתאימים${cnt<o.rounds?`, אז יהיו רק ${cnt} סיבובים`:''}.`:'אין יישובים שמתאימים לבחירה הזאת. בחרו אזור או סוג יישובים אחר.'}${o.reg!=='all'?' בתוך מחוז אחד הניקוד קשוח יותר, כי המרחקים קטנים.':''}</p></div>`:'';
+    render(play,`<h2>חדר משחק</h2><p class="hint">הקוד לחברים:</p><div class="big">${esc(M.code)}</div>${M.host?`${opts}<div class="row"><button class="btn pri" id="go"${cnt?'':' disabled'}>התחילו את המשחק</button><button class="btn" id="lv">יציאה</button></div>`:`<p class="hint">מחכים שהמארח יתחיל.</p>${sum}<div class="row"><button class="btn" id="lv">יציאה</button></div>`}`);
+    if(M.host){const upd=(k,v,f)=>{M[k]=v;Object.assign(M.st,mOpt(M));try{localStorage.setItem('melach-mopt',JSON.stringify(mOpt(M)))}catch(e){}hostSync();const n=f&&$(f)||play.querySelector(`[data-o="${k}"][data-v="${v}"]`);if(n)n.focus({preventScroll:true})};
+      $('oReg').onchange=e=>upd('reg',e.target.value,'oReg');
+      play.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o,v=b.dataset.v;upd(k,k==='size'?v:+v)});
+      $('go').onclick=hostStart}
     $('lv').onclick=leave;extra.innerHTML=peersHtml();return}
   const t=byId.get(st.target);if(!t)return;
   if(st.phase==='round'){
-    render(play,`<h3>סיבוב ${+st.r} מתוך ${+st.rounds}<span class="secs" id="ts" aria-hidden="true">10</span></h3><div class="timer" aria-hidden="true"><i id="tb" style="width:100%"></i></div><h2 class="q"><span class="k">איפה</span> <span class="n">${esc(t.name)}</span></h2><p class="hint">${esc(typeOf(t))} במחוז ${esc(DN[t.d])}</p><p class="res" id="gst">דקרו את המקום במפה.</p><div class="row"><button class="btn sm" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;
-    extra.innerHTML=`<h2>טבלת הניקוד</h2>${board()}`;uiTick();sayOnce(`סיבוב ${st.r}. איפה ${t.name}? 10 שניות.`);return}
+    render(play,`<h3>סיבוב ${+st.r} מתוך ${+st.rounds}<span class="secs" id="ts" aria-hidden="true">${+st.secs}</span></h3><div class="timer" aria-hidden="true"><i id="tb" style="width:100%"></i></div><h2 class="q"><span class="k">איפה</span> <span class="n">${esc(t.name)}</span></h2>${st.hint?`<p class="hint">${esc(typeOf(t))} במחוז ${esc(DN[t.d])}</p>`:''}<p class="res" id="gst">דקרו את המקום במפה.</p><div class="row"><button class="btn sm" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;
+    extra.innerHTML=`<h2>טבלת הניקוד</h2>${board()}`;uiTick();sayOnce(`סיבוב ${st.r}. איפה ${t.name}? ${st.secs} שניות.`);return}
   const rows=(st.res||[]).map(r=>`<li class="${r.uid===M.uid?'me':''}"><span class="dot" style="background:${colOf(r.uid)}"></span><span>${esc(r.name)}${r.km==null?', לא דקר':`, ${r.km} ק״מ`}</span><span class="num">+${fmt(+r.pts||0)}</span></li>`).join('');
   if(st.phase==='result'){
     render(play,`<h3>סיבוב ${+st.r} מתוך ${+st.rounds}</h3><h2 class="q">${esc(t.name)}</h2><p class="hint">${esc(typeOf(t))}, ${esc(DN[t.d])}${council(t)?`, מועצה אזורית ${esc(council(t))}`:''}. הסיבוב הבא מתחיל עוד רגע.</p><ul class="lb">${rows}</ul><div class="row"><button class="btn sm" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;
@@ -902,6 +968,33 @@ let booted=false;
 function setMode(m){if(booted&&m===mode)return;booted=true;mode=m;$('tSolo').setAttribute('aria-pressed',m==='solo');$('tRoad').setAttribute('aria-pressed',m==='roads');$('reset').textContent=m==='roads'?'איפוס ההתקדמות בכבישים':'איפוס ההתקדמות בסולו';$('tDaily').setAttribute('aria-pressed',m==='daily');$('tMulti').setAttribute('aria-pressed',m==='multi');
   $('reset').hidden=m!=='solo'&&m!=='roads';$('rank').hidden=m!=='solo'&&m!=='roads';$('peekLv').hidden=m!=='solo'&&m!=='roads';clearInterval(DY.tick);hideStamp();delete extra.dataset.peek;delete extra.dataset.pct;sheetOpen(false);
   if(m==='roads'){if(M.sub)leave();cur=null;roadNext()}else if(m==='solo'){rcur=null;if(M.sub)leave();soloNext()}else if(m==='daily'){if(M.sub)leave();cur=null;DY.reveal=false;dailyRender();DY.tick=setInterval(dailyTick,1000);if(dDone())fitTo(DY.list)}else{cur=null;if(M.sub)multiRender();else multiLobby()}paintTerr();paint(true)}
+
+/* ---------- start screen ---------- */
+const MODES=[
+ {m:'solo',c:'var(--you)',t:'כיבוש לבד',d:'מופיע שם של יישוב, ואתם דוקרים איפה הוא. עד 5 ק״מ, הוא שלכם.',i:'<path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/>'},
+ {m:'roads',c:'#ff7a45',t:'מלך הכביש',d:'מופיע מספר של כביש, ואתם דוקרים נקודה שהוא עובר בה.',i:'<path d="M9 3 5 21M15 3l4 18M12 5v2M12 11v2M12 17v2"/>'},
+ {m:'daily',c:'#f5a400',t:'אתגר יומי',d:'אותם 5 יישובים לכולם, פעם ביום. השוו תוצאות עם חברים.',i:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'},
+ {m:'multi',c:'var(--good)',t:'מול חברים',d:'פותחים חדר עם קוד, וכל סיבוב מי שקרוב יותר מנצח.',i:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.8 0 5 1.4 5 4.4"/>'}];
+function modeStat(m){
+  if(m==='solo'){const n=Object.keys(solo.got).length;return n?`כבשתם ${fmt(n)} מתוך ${fmt(S.length)} יישובים`:`${fmt(S.length)} יישובים מחכים לכם`}
+  if(m==='roads'){const n=Object.keys(roads.got).length;return n?`כבשתם ${fmt(n)} מתוך ${fmt(RS.length)} כבישים`:`${fmt(RS.length)} כבישים מחכים לכם`}
+  if(m==='daily'){dailyLoad();const no=dayNo(DY.day);return dDone()?`אתגר #${no}: ${fmt(dTotal())} נקודות. מחר יש חדש`:daily.g.length?`אתגר #${no}: נשארו ${DN5-daily.g.length} יישובים`:`אתגר #${no} מחכה לכם היום`}
+  return M.sub?`אתם בחדר ${esc(M.code)}`:'עד 8 משתתפים, בכל מכשיר'}
+let homeBack=null;
+function homeOpen(){const h=$('home');const l=lvAt(solo.xp);
+  const dots=S.map(s=>`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${solo.got[s.id]?1.9:1.1}"${solo.got[s.id]?' class="g"':''}/>`).join('');
+  const map=`<svg viewBox="-4 -4 156 400" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><path class="l" d="${GEO.isr}"/><path class="l" d="${GEO.pal}"/><path class="lk" d="${GEO.lakes}"/>${dots}</svg>`;
+  h.innerHTML=`<div class="hm"><div class="hmT"><div class="hmHead"><div class="mini">${map}</div><h2 id="homeT">מלח הארץ</h2><p>כובשים את הארץ, יישוב אחרי יישוב. במה משחקים היום?</p><div class="hmLv"><b>${l}</b>דרגה ${l}: ${esc(LEVELS[l-1])}</div></div>
+  <ul class="modes">${MODES.map(o=>`<li><button class="mode" data-m="${o.m}" style="--c:${o.c}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${o.i}</svg></span><b>${o.t}</b><span>${o.d}</span><em>${modeStat(o.m)}</em></button></li>`).join('')}</ul>
+  <p class="hmNote">אפשר לחזור לכאן בכל רגע עם הכפתור „בית”.</p></div><div class="hmMap">${map}</div></div>`;
+  homeBack=document.activeElement;h.hidden=false;document.body.style.overflow='hidden';
+  h.querySelectorAll('.mode').forEach(b=>b.onclick=()=>homeClose(b.dataset.m));
+  const f=h.querySelector(`.mode[data-m="${mode}"]`)||h.querySelector('.mode');if(f)f.focus({preventScroll:true});
+  say('מסך הבית. בחרו משחק.')}
+function homeClose(m){const h=$('home');h.hidden=true;document.body.style.overflow='';if(m){booted&&m===mode?0:setMode(m);requestAnimationFrame(fitAll)}play.focus({preventScroll:true})}
+$('home').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();homeClose(null)}
+  if(e.key==='Tab'){const b=[...$('home').querySelectorAll('.mode')];const i=b.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();b[b.length-1].focus()}else if(!e.shiftKey&&i===b.length-1){e.preventDefault();b[0].focus()}}});
+$('tHome').onclick=homeOpen;
 $('tSolo').onclick=()=>setMode('solo');
 $('tRoad').onclick=()=>setMode('roads');
 $('tDaily').onclick=()=>setMode('daily');
@@ -918,7 +1011,7 @@ const homeRank=$('rank').nextElementSibling,foot=document.querySelector('footer'
 function placeChrome(){if(mqP.matches){$('rankSlot').appendChild($('rank'));$('footSlot').appendChild(foot)}else{homeRank.before($('rank'));document.querySelector('main').after(foot);sheetOpen(false)}}
 mqP.addEventListener('change',()=>{placeChrome();requestAnimationFrame(fitAll)});
 placeChrome();
-refreshCrowns();rankHtml();fitAll();ro.observe(svg);setMode('solo');requestAnimationFrame(fitAll);
+refreshCrowns();rankHtml();fitAll();ro.observe(svg);setMode('solo');requestAnimationFrame(fitAll);homeOpen();
 }
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
