@@ -20,7 +20,8 @@
    IDEA a surveyor's night map: sand land on a deep Mediterranean sea; your conquered ground glows cyan, crowned councils turn gold
    COLOUR "paper and sea" (user's pick, 17 Dec): cream land #f6f1e4, light sea #cfe6ef, orange roads, red-orange #e4572e = you, amber #f2a900 = crowns
    TYPE Secular One display + Heebo text
-   LAYOUT "game board" (18 Dec): map fills the screen, header + game cards float in a right column; phone: sticky map with the game card as a bottom sheet */
+   LAYOUT "game board" (18 Dec): map fills the screen, header + game cards float in a right column; phone: (A, 18 Dec) full-screen map, floating question card, bottom tab bar, progress in a bottom sheet
+   PROGRESS a passport of ink stamps per district; a hit lands one stamp on the map */
 :root{color-scheme:light;--sea:#f3f5f4;--mapSea:#cfe6ef;--mapHi:#e3f0f5;--sea2:#e6eeee;--panel:#ffffff;--line:#cdd8da;--sand:#f6f1e4;--ink:#1d2b30;--mut:#55666b;--you:#e4572e;--youInk:#ffffff;--gold:#f2a900;--good:#1f8a50;--bad:#c0392b;--nb:#e9e6dc;--nbLine:#cfc8b6;--landLine:#aebbb3;--lake:#bfe0ec;--rdA:#ee9a3f;--rdB:#f3bd5e;--rdC:#d3c4a0;--rdD:#e0d5bc;--shp:#b3a88f;--shpOp:.5;--shpLine:#968b72;--dot:#8c8270;--dotLine:#fff;--lbl:#1d2b30;--lblHalo:#f6f1e4;--ctl:rgba(255,255,255,.95);--ring:#1d2b30;--ringO:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -216,6 +217,107 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
 @media (max-width:600px){
  .tabs button{font-size:14px;padding:0 4px}
 }
+
+/* ===== 18 Dec redesign: A map-first phone layout, B passport stamps, C one conquest moment ===== */
+.tabs button{display:inline-flex;align-items:center;gap:8px}
+.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.q .k{display:block;font:500 15px/1.3 Heebo,sans-serif;color:var(--mut)}
+.q .n{display:block;font-size:clamp(36px,4.4vw,52px);line-height:1.02;margin-top:2px}
+.done .q .n{font-size:clamp(28px,3vw,36px)}
+.km{margin:4px 0 0;font:400 56px/1 Rubik,sans-serif;font-weight:800;color:var(--you);font-variant-numeric:tabular-nums}
+.km small{font-size:22px;margin-inline-start:4px}
+.km.bad{color:var(--ink)}
+.pass+.prog,.pass~.prog{margin-top:16px}
+/* passport: one ink stamp per district / road group; the ring fills as you conquer, gold double ring = crown */
+.pass{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px}
+.stp{position:relative;aspect-ratio:1;display:grid;place-content:center;text-align:center;color:#8a7f66;line-height:1.15;padding:14px}
+.stp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stp .tr{fill:none;stroke:#c9bfa6;stroke-width:2.5;stroke-dasharray:4 4}
+.stp .ar{fill:none;stroke:var(--you);stroke-width:5;stroke-linecap:round}
+.stp .in{fill:none;stroke:none}
+.stp b{font:400 16px/1.1 Rubik,sans-serif;font-weight:800}
+.stp span{font-size:13px;font-variant-numeric:tabular-nums}
+.stp.on{color:#b4452a;transform:rotate(var(--r,0deg))}
+.stp.on .tr{stroke:rgba(228,87,46,.28);stroke-dasharray:none}
+.stp.on::before{content:"";position:absolute;inset:9%;border-radius:50%;background:rgba(228,87,46,.06)}
+.stp.gold{color:#8a6000;transform:rotate(var(--r,0deg))}
+.stp.gold .tr{stroke:var(--gold);stroke-dasharray:none;stroke-width:3}
+.stp.gold .ar{stroke:var(--gold)}
+.stp.gold .in{stroke:var(--gold);stroke-width:2}
+.stp.gold::before{content:"";position:absolute;inset:9%;border-radius:50%;background:rgba(242,169,0,.1)}
+/* the conquest stamp that lands on the map */
+.stamp{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-135%) rotate(-11deg);border:4px double var(--you);color:var(--you);background:rgba(246,241,228,.9);border-radius:12px;padding:0 14px;font:400 32px/1.35 Rubik,sans-serif;font-weight:800;white-space:nowrap}
+.stamp.gold{border-color:var(--gold);color:#8a6000}
+.stamp[hidden]{display:none}
+.stamp.go{animation:land .32s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes land{0%{opacity:0;transform:translate(-50%,-135%) rotate(-24deg) scale(2.3)}100%{opacity:1;transform:translate(-50%,-135%) rotate(-11deg) scale(1)}}
+/* bottom sheet: only a wrapper on wide screens */
+.sheet{display:grid;gap:14px}
+.grab,#rankSlot:empty,#footSlot:empty{display:none}
+.sheetBody{display:grid;gap:14px}
+@media (max-width:860px){
+  :root{--tabH:calc(62px + env(safe-area-inset-bottom))}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  header{padding:0;border:0;display:block}
+  header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tabs{position:fixed;bottom:0;inset-inline:0;z-index:6;margin:0;width:100%;display:flex;gap:0;flex-wrap:nowrap;background:var(--sand);border-top:1px solid var(--nbLine);padding:4px 4px env(safe-area-inset-bottom)}
+  .tabs button{flex:1;flex-direction:column;justify-content:center;gap:2px;border:0;background:none;min-height:56px;padding:0 2px;font-size:12px;color:var(--mut);border-radius:12px}
+  .tabs button[aria-pressed=true]{background:none;color:var(--you);font-weight:700}
+  .tabs button[aria-pressed=true] svg{fill:rgba(228,87,46,.15)}
+  .tabs svg{width:24px;height:24px}
+  .game{display:block;padding:0}
+  .side{display:block}
+  .mapwrap{position:fixed;top:0;inset-inline:0;bottom:var(--tabH);height:auto;min-height:0;border:0;border-radius:0;z-index:0}
+  #play{position:fixed;top:calc(8px + env(safe-area-inset-top));inset-inline:8px;z-index:4;max-height:56dvh;overflow:auto;border:0;border-radius:20px;padding:12px 16px 14px;box-shadow:0 6px 20px rgba(29,43,48,.2)}
+  #play>.row:first-child{float:inline-end;margin:0 10px 2px 0!important}
+  #play>.row:first-child label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #play>.row:first-child select{min-height:40px;font-size:14px;max-width:44vw}
+  #play h3{font-size:14px;margin:0 0 2px}
+  .q{margin:0 0 4px}
+  .q .n{font-size:40px}
+  .done .q .n{font-size:26px}
+  .done .hint{display:none}
+  .km{font-size:46px}
+  .hint{font-size:14px;margin:0 0 6px}
+  #play .row{margin-top:8px}
+  .sheet{position:fixed;inset-inline:8px;bottom:calc(var(--tabH) + 8px);z-index:5;display:block;background:var(--panel);border-radius:20px;box-shadow:0 -2px 16px rgba(29,43,48,.16)}
+  .grab{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;gap:2px 12px;width:100%;border:0;background:none;padding:6px 16px 12px;text-align:start;border-radius:20px}
+  .grab .handle{grid-column:1/-1;justify-self:center;width:40px;height:4px;border-radius:4px;background:var(--line);margin-bottom:6px}
+  .grab .pkl{grid-row:2/span 2;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--you);color:var(--youInk);font:400 18px/1 Rubik,sans-serif;font-weight:800}
+  .grab .pkl[hidden]{display:none}
+  .grab .pkl[hidden]~*{grid-column:1/-1}
+  #peek{font:400 19px/1.2 Rubik,sans-serif;font-weight:800}
+  .grab .pkb{height:6px;border-radius:6px;background:var(--sea2);overflow:hidden}
+  .grab .pkb[hidden]{display:none}
+  .grab .pkb i{display:block;height:100%;background:var(--you)}
+  .sheetBody{display:none;max-height:calc(100dvh - var(--tabH) - 110px);overflow:auto;overscroll-behavior:contain;padding:0 0 12px}
+  .sheet.open .sheetBody{display:block}
+  #extra{border:0;border-radius:0;padding:0 16px 8px;background:none}
+  #rankSlot:not(:empty){display:block;padding:0 16px 10px}
+  #rankSlot .rank{width:100%}
+  #footSlot:not(:empty){display:block}
+  #footSlot footer{padding:8px 16px 4px}
+  .zoom{bottom:auto;top:50%;transform:translateY(-50%)}
+  .scale{bottom:96px}
+  .stamp{font-size:28px}
+}
+@media (max-width:860px) and (max-height:640px){.q .n{font-size:32px}.km{font-size:38px}}
+
+@media (min-width:861px){.tabs svg{display:none}}
+/* A on top of "לוח משחק" (phones): the header box dissolves into the tab bar, the side column stops scrolling as a page */
+@media (max-width:860px){
+  header{margin:0;padding:0;background:none;box-shadow:none;border-radius:0}
+  .tabs{border-radius:0;background:var(--sand);gap:0}
+  .tabs button[aria-pressed=true]{box-shadow:none}
+  .game{display:block}
+  .mapwrap{position:fixed;top:0;bottom:var(--tabH);inset-inline:0;height:auto}
+  .side{display:block;margin:0;padding:0;width:auto;max-height:none;overflow:visible}
+  #play::before{display:none}
+  #play{border-radius:22px}
+  #footSlot footer{width:auto;margin:0;background:none;border-radius:0}
+  #rankSlot .rank{margin:0}
+}
+
 </style>
 </head>
 <body>
@@ -224,16 +326,16 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
   <h1>מלח הארץ<small>כובשים את הארץ, יישוב אחרי יישוב</small></h1>
   <div class="rank" id="rank" aria-live="off"></div>
   <div class="tabs" role="group" aria-label="מצב משחק">
-    <button id="tSolo" aria-pressed="true">כיבוש לבד</button>
-    <button id="tRoad" aria-pressed="false">מלך הכביש</button>
-    <button id="tDaily" aria-pressed="false">אתגר יומי</button>
-    <button id="tMulti" aria-pressed="false">מול חברים</button>
+    <button id="tSolo" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/></svg><span>כיבוש לבד</span></button>
+    <button id="tRoad" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 5 21M15 3l4 18M12 5v2M12 11v2M12 17v2"/></svg><span>מלך הכביש</span></button>
+    <button id="tDaily" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>אתגר יומי</span></button>
+    <button id="tMulti" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.8 0 5 1.4 5 4.4"/></svg><span>מול חברים</span></button>
   </div>
 </header>
 <main class="game">
   <aside class="side">
     <div class="card" id="play" tabindex="-1"></div>
-    <div class="card" id="extra"></div>
+    <div class="sheet" id="sheet"><button class="grab" id="grab" aria-expanded="false" aria-controls="sheetBody"><span class="handle" aria-hidden="true"></span><span class="pkl" id="peekLv" aria-hidden="true"></span><span id="peek"></span><span class="pkb" id="peekB" aria-hidden="true"><i id="peekBar"></i></span></button><div class="sheetBody" id="sheetBody"><div id="rankSlot"></div><div class="card" id="extra"></div><div id="footSlot"></div></div></div>
   </aside>
   <section class="mapwrap" aria-label="מפת הארץ">
     <svg id="map" tabindex="0" role="application" aria-roledescription="מפה" aria-label="מפת יישובי הארץ. אפשר לדקור עם העכבר, במגע או במקלדת" aria-describedby="kbhelp"></svg>
@@ -242,6 +344,7 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
       <button id="zOut" aria-label="הקטנה"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
       <button id="zAll" aria-label="הצגת כל הארץ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5"/></svg></button>
     </div>
+    <div class="stamp" id="stamp" aria-hidden="true" hidden></div>
     <div class="scale" aria-hidden="true"><span id="scT">10 ק״מ</span><i id="scB"></i></div>
   </section>
 </main>
@@ -288,7 +391,7 @@ const play=$('play'),extra=$('extra'),sr=$('sr');
 let mode='solo';
 let sayT=0;const say=t=>{clearTimeout(sayT);sr.textContent='';sayT=setTimeout(()=>{sr.textContent=t},60)};
 /* replace a card's content but keep keyboard focus on the same control (or the card) */
-function render(el,html){const a=document.activeElement,had=el.contains(a),id=had&&a.id;el.innerHTML=html;if(had){const n=id&&document.getElementById(id);(n&&el.contains(n)?n:play).focus({preventScroll:true})}}
+function render(el,html){if(el===play)play.classList.remove('done');const a=document.activeElement,had=el.contains(a),id=had&&a.id;el.innerHTML=html;if(had){const n=id&&document.getElementById(id);(n&&el.contains(n)?n:play).focus({preventScroll:true})}}
 
 /* ---------- solo state (keeps the v2 save; new fields get defaults) ---------- */
 let solo={};
@@ -313,7 +416,7 @@ function refreshCrowns(){crSet=new Set(crownCouncils().flatMap(c=>CN[c]))}
 function rankHtml(){
   const l=lvAt(solo.xp),lo=lvXp(l),hi=lvXp(l+1),top=l>=LEVELS.length;
   const pct=top?100:(solo.xp-lo)/(hi-lo)*100;
-  $('rank').innerHTML=`<span class="lv" aria-hidden="true">${l}</span><b>דרגה ${l}: ${esc(LEVELS[l-1])}</b><div class="xp" role="progressbar" aria-label="ניסיון לדרגה הבאה" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct.toFixed(1)}%"></i></div><small>${fmt(solo.xp)} נקודות ניסיון${top?'':` · עוד ${fmt(hi-solo.xp)} לדרגה הבאה`}</small>`;
+  {const pl=$('peekLv');if(pl)pl.textContent=l}$('rank').innerHTML=`<span class="lv" aria-hidden="true">${l}</span><b>דרגה ${l}: ${esc(LEVELS[l-1])}</b><div class="xp" role="progressbar" aria-label="ניסיון לדרגה הבאה" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct.toFixed(1)}%"></i></div><small>${fmt(solo.xp)} נקודות ניסיון${top?'':` · עוד ${fmt(hi-solo.xp)} לדרגה הבאה`}</small>`;
 }
 
 /* ---------- map ---------- */
@@ -330,8 +433,24 @@ const FULL={x:-8,y:-4,w:166,h:402};
 let vb={...FULL},raf=0,lastU=0,kb=null,kbOn=false;
 const ppu=()=>Math.min(svg.clientWidth/vb.w,svg.clientHeight/vb.h)||1;
 function setVB(v){const k=Math.max(6,Math.min(FULL.w*6,v.w))/v.w;const cx=v.x+v.w/2,cy=v.y+v.h/2;vb={w:v.w*k,h:v.h*k,x:cx-v.w*k/2,y:cy-v.h*k/2};svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
-function fitAll(){const r=svg.clientWidth/svg.clientHeight||.5;let w=FULL.w,h=FULL.h;if(w/h<r)w=h*r;else h=w/r;setVB({x:FULL.x+FULL.w/2-w/2,y:FULL.y+FULL.h/2-h/2,w,h})}
-function fitTo(list){if(!list.length)return fitAll();const xs=list.map(s=>s.x),ys=list.map(s=>s.y);const x0=Math.min(...xs)-8,x1=Math.max(...xs)+8,y0=Math.min(...ys)-8,y1=Math.max(...ys)+8;const r=svg.clientWidth/svg.clientHeight||.5;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB({x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h})}
+const mqP=matchMedia('(max-width:860px)');
+/* on phones the question card (top) and the sheet (bottom) float over the map: fit into the clear band between them */
+function obst(){if(!mqP.matches){const r=svg.getBoundingClientRect(),c=document.querySelector('.side').getBoundingClientRect();const R=c.left>r.width*.3?Math.max(0,r.right-c.left+8):0;return {t:0,b:0,l:0,r:R}}const r=svg.getBoundingClientRect(),p=play.getBoundingClientRect(),s=$('sheet').getBoundingClientRect();return {t:Math.max(0,Math.min(r.height*.6,p.bottom-r.top)),b:Math.max(0,Math.min(r.height*.4,r.bottom-s.top)),l:0,r:0}}
+function fitBox(x0,y0,w,h){const W=svg.clientWidth||1,H=svg.clientHeight||1,o=obst(),aH=Math.max(80,H-o.t-o.b),aW=W;const k=Math.min(aW/w,aH/h);const vw=W/k,vh=H/k;setVB({x:x0+w/2-(aW/2)/k,y:y0+h/2-(o.t+aH/2)/k,w:vw,h:vh})}
+function fitAll(){fitBox(FULL.x,FULL.y,FULL.w,FULL.h)}
+function scr(p){const u=ppu(),W=svg.clientWidth,H=svg.clientHeight;return {x:(p.x-vb.x)*u+(W-vb.w*u)/2,y:(p.y-vb.y)*u+(H-vb.h*u)/2}}
+/* after a pin: make sure the pin and the answer are both in the clear band */
+function ensureVisible(pts){pts=pts.filter(Boolean);if(!pts.length)return;const W=svg.clientWidth,H=svg.clientHeight,o=obst(),m=28,u=ppu();
+  if(pts.every(p=>{const s=scr(p);return s.x>o.l+m&&s.x<W-o.r-m&&s.y>o.t+m&&s.y<H-o.b-m}))return;
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  if((x1-x0)*u>W-o.l-o.r-2*m-40||(y1-y0)*u>H-o.t-o.b-2*m-40){fitTo(pts);return}
+  const aH=H-o.t-o.b,aW=W-o.l-o.r;setVB({...vb,x:(x0+x1)/2-(o.l+aW/2-(W-vb.w*u)/2)/u,y:(y0+y1)/2-(o.t+aH/2-(H-vb.h*u)/2)/u})}
+/* the "conquered!" stamp, kept on its map point while panning */
+let stampAt=null;
+function showStamp(p,txt,gold){const el=$('stamp');stampAt={x:p.x,y:p.y};el.textContent=txt;el.className='stamp'+(gold?' gold':'');el.hidden=false;void el.offsetWidth;el.classList.add('go');posStamp()}
+function hideStamp(){stampAt=null;const el=$('stamp');if(el)el.hidden=true}
+function posStamp(){if(!stampAt)return;const s=scr(stampAt),el=$('stamp');el.style.left=s.x.toFixed(0)+'px';el.style.top=s.y.toFixed(0)+'px'}
+function fitTo(list){if(!list.length)return fitAll();const xs=list.map(s=>s.x),ys=list.map(s=>s.y);const x0=Math.min(...xs)-8,x1=Math.max(...xs)+8,y0=Math.min(...ys)-8,y1=Math.max(...ys)+8;fitBox(x0,y0,x1-x0,y1-y0)}
 function zoomAt(f,cx,cy){setVB({x:cx-(cx-vb.x)/f,y:cy-(cy-vb.y)/f,w:vb.w/f,h:vb.h/f})}
 function toSvg(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 const owned=id=>mode==='solo'&&solo.got[id];
@@ -348,7 +467,7 @@ function paintDots(){
   for(const s of S){const c=dots.get(s.id),o=owned(s.id),g=o&&crSet.has(s.id);const base=s.pop>=50000?4:s.pop>=5000?3:2.4;
     const p=shps.get(s.id);if(p)p.setAttribute('class','sh'+(g?' own cr':o?' own':''));
     const big=shpSize(s)*u>(o?16:10);c.style.display=big?'none':'';
-    c.setAttribute('r',((o?base+.8:base*.75)/u).toFixed(3));c.style.fill=g?'var(--gold)':o?'var(--you)':'var(--dot)';c.style.stroke=o?'var(--youInk)':'var(--dotLine)';c.setAttribute('stroke-width',((o?1.3:.6)/u).toFixed(3));c.setAttribute('stroke-opacity',o?1:.5)}
+    c.setAttribute('r',((o?base+.8:base*.75)/u).toFixed(3));c.style.fill=g?'var(--gold)':o?'var(--you)':'var(--dot)';c.style.stroke=o?'var(--youInk)':'var(--dotLine)';c.setAttribute('stroke-width',((o?1.3:.6)/u).toFixed(3));c.setAttribute('stroke-opacity',o?1:.5);c.setAttribute('fill-opacity',o?1:u<4?.42:u<12?.7:.9)}
 }
 function paintScale(u){
   const kmPerPx=KM_Y/u;const want=kmPerPx*90;const nice=[1,2,5,10,20,50,100].find(n=>n>=want*.6)||100;
@@ -368,7 +487,7 @@ function paint(force){
     if(placed.some(b=>bx<b[0]+b[2]&&b[0]<bx+w&&by<b[1]+b[3]&&b[1]<by+bh))continue;placed.push([bx,by,w,bh]);
     if(placed.length>160)break;
     h+=`<text class="lbl${owned(s.id)?' me':''}" x="${(s.x-6/u).toFixed(2)}" y="${(s.y+4/u).toFixed(2)}" font-size="${fs.toFixed(3)}" text-anchor="start" style="stroke-width:${(3/u).toFixed(3)}px">${esc(s.name)}</text>`}
-  gL.innerHTML=h;drawFx();
+  gL.innerHTML=h;drawFx();posStamp();
 }
 function ringSvg(t,r){r=r.toFixed(3);return `<circle class="ring o" cx="${t.x}" cy="${t.y}" r="${r}"/><circle class="ring" cx="${t.x}" cy="${t.y}" r="${r}"/>`}
 function pinSvg(p,col,u){return `<circle class="pin" cx="${p.x}" cy="${p.y}" r="${(6/u).toFixed(3)}" style="fill:${col}"/>`}
@@ -444,7 +563,7 @@ function pickTarget(pool){
 function soloNext(){
   const pool=soloPool();
   if(!pool.length){cur=null;render(play,`${focusSel()}<h2>כבשתם את כל ${esc(focusName())}!</h2><p class="hint">${solo.fd||solo.fc>=0?'בחרו אזור אחר כדי להמשיך לכבוש.':`כל ${fmt(S.length)} היישובים שלכם. הארץ כולה בידיים שלכם.`}</p>`);hookSel();soloExtra();paint(true);return}
-  cur={target:pickTarget(pool),done:false};saveSolo();soloRender();paint();
+  hideStamp();cur={target:pickTarget(pool),done:false};saveSolo();soloRender();paint();
 }
 function focusSel(){
   const cs=Object.keys(CN).filter(c=>CN[c].length>1).sort((a,b)=>DATA.councils[a].localeCompare(DATA.councils[b],'he'));
@@ -456,7 +575,7 @@ function setFocus(val){if(val[0]==='c'){solo.fc=+val.slice(1);solo.fd=0}else{sol
 function hookSel(){const s=$('fd');if(s)s.onchange=()=>setFocus(s.value)}
 function soloRender(){
   const s=cur.target;
-  render(play,`${focusSel()}<h2 class="q">איפה נמצא ${esc(s.name)}?</h2><p class="hint">${esc(typeOf(s))} במחוז ${esc(DN[s.d])}${council(s)?`, מועצה אזורית ${esc(council(s))}`:''}. דקרו את המקום במפה. עד ${TOL} ק״מ, היישוב נכבש.</p><p class="res" id="res">${solo.streak>1?`רצף של ${solo.streak} פגיעות. המשיכו כך!`:''}</p><div class="row" id="acts"><button class="btn" id="skip">דלגו ליישוב אחר</button></div>`);
+  render(play,`${focusSel()}<h2 class="q"><span class="k">איפה נמצא</span> <span class="n">${esc(s.name)}</span></h2><p class="hint">${esc(typeOf(s))} במחוז ${esc(DN[s.d])}${council(s)?`, מועצה אזורית ${esc(council(s))}`:''}.${solo.tries<3?` דקרו את המקום במפה. עד ${TOL} ק״מ, היישוב נכבש.`:''}</p><p class="res" id="res">${solo.streak>1?`רצף של ${solo.streak} פגיעות. המשיכו כך!`:''}</p><div class="row" id="acts"><button class="btn" id="skip">דלגו ליישוב אחר</button></div>`);
   hookSel();$('skip').onclick=soloNext;soloExtra();
   say(`איפה נמצא ${s.name}? ${typeOf(s)} במחוז ${DN[s.d]}.`);
 }
@@ -475,7 +594,8 @@ function soloTap(p){
   const crowns=[...newC.map(c=>`כתר! כל מועצה אזורית ${DATA.councils[c]} שלכם`),...newD.map(d=>`כתר! כל מחוז ${DN[d]} שלכם`)];
   if(lv1>lv0)gain.push(`עליתם לדרגה ${lv1}: ${LEVELS[lv1-1]}`);
   const res=$('res');res.className='res '+(ok?'good':'bad');
-  res.textContent=ok?`פגיעה! ${km.toFixed(1)} ק״מ מהמקום. ${s.name} נכבש.`:`החטאה של ${km.toFixed(1)} ק״מ: ${s.name} נמצא ${v.dir} לדקירה שלכם. הטבעת הלבנה מסמנת את המקום, והוא יחזור אליכם בהמשך.`;
+  res.textContent=ok?`פגיעה! ${km.toFixed(1)} ק״מ מהמקום. ${s.name} נכבש.`:`החטאה של ${km.toFixed(1)} ק״מ: ${s.name} נמצא ${v.dir} לדקירה שלכם. הטבעת מסמנת את המקום, והוא יחזור אליכם בהמשך.`;
+  res.insertAdjacentHTML('beforebegin',`<p class="km ${ok?'good':'bad'}" aria-hidden="true">${km.toFixed(1)}<small>ק״מ</small></p>`);play.classList.add('done');
   res.insertAdjacentHTML('afterend',`<div class="gain">${gain.map(g=>`<span>${esc(g)}</span>`).join('')}${crowns.map(g=>`<span class="cr">${esc(g)}</span>`).join('')}</div>`);
   $('acts').innerHTML=`<button class="btn pri" id="nx">היישוב הבא</button>`;
   $('nx').onclick=soloNext;
@@ -483,13 +603,18 @@ function soloTap(p){
   say(res.textContent+' '+crowns.concat(lv1>lv0?[gain[gain.length-1]]:[]).join('. ')+(document.activeElement===svg?' Enter ליישוב הבא.':''));
   if(newC.length||cur.ok)paintTerr();
   paint(true);soloExtra();rankHtml();
+  if(ok)showStamp(s,crowns.length?'כתר!':'נכבש!',crowns.length>0);ensureVisible([cur.guess,s]);
 }
+const ROT=[-7,4,-3,6,-5,3,-2,5];
+function stampLi(lab,g,t,crown,i){const p=t?g/t*100:0,cls=crown?'gold':g?'on':'';
+  return `<li class="stp ${cls}" style="--r:${g?ROT[i%ROT.length]:0}deg"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="45"/><circle class="in" cx="50" cy="50" r="39"/>${g?`<circle class="ar" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="${Math.max(1.5,p).toFixed(1)} 100" transform="rotate(-90 50 50)"/>`:''}</svg><b>${esc(lab)}</b><span aria-hidden="true">${fmt(g)}/${fmt(t)}</span><span class="sr">: ${g} מתוך ${t}${crown?', עם כתר':''}</span></li>`}
 function soloExtra(){
   const n=Object.keys(solo.got).length,cc=crownCouncils(),cd=crownDistricts();
   const dc={};for(const s of S){dc[s.d]=dc[s.d]||[0,0];dc[s.d][1]++;if(solo.got[s.id])dc[s.d][0]++}
   const near=Object.keys(CN).filter(c=>CN[c].length>1&&!cc.includes(c)).map(c=>{const g=CN[c].filter(i=>solo.got[i]).length;return {c,g,t:CN[c].length,left:CN[c].length-g}}).filter(x=>x.g>0).sort((a,b)=>a.left-b.left||b.g/b.t-a.g/a.t).slice(0,3);
-  extra.innerHTML=`<h2>השטח שלכם</h2><div class="prog"><div><b>${fmt(n)}</b><span>מתוך ${fmt(S.length)} יישובים</span></div><div><b>${(n/S.length*100).toFixed(1)}%</b><span>מהארץ</span></div><div class="g"><b>${fmt(cc.length+cd.length)}</b><span>כתרים</span></div><div><b>${solo.tries?Math.round(solo.hits/solo.tries*100):0}%</b><span>דיוק</span></div><div><b>${fmt(solo.best)}</b><span>רצף שיא</span></div></div>
-  <h4 id="dH">לפי מחוז</h4><div class="dist" role="list" aria-labelledby="dH">${Object.keys(DN).map(d=>{const [g,t]=dc[d];return `<span role="listitem" class="sr">${esc(DN[d])}: ${g} מתוך ${t}</span><span aria-hidden="true">${esc(DN[d])}</span><div class="bar" aria-hidden="true"><i${cd.includes(d)?' class="cr"':''} style="width:${(g/t*100).toFixed(1)}%"></i></div><span class="n" aria-hidden="true">${fmt(g)}/${fmt(t)}</span>`}).join('')}</div>
+  const pct=n/S.length*100;extra.dataset.peek=`${n===1?'יישוב אחד':fmt(n)+' יישובים'}, ${pct.toFixed(pct&&pct<10?1:0)}% מהארץ`;extra.dataset.pct=pct.toFixed(2);
+  extra.innerHTML=`<h2>הדרכון שלכם</h2><p class="hint">חותמת לכל מחוז. הטבעת מתמלאת ככל שכובשים, ומוזהבת כשכל המחוז שלכם.</p><ul class="pass" aria-label="חותמות לפי מחוז">${Object.keys(DN).map((d,i)=>{const [g,t]=dc[d];return stampLi(DN[d],g,t,cd.includes(d),i)}).join('')}</ul>
+  <div class="prog"><div><b>${fmt(n)}</b><span>מתוך ${fmt(S.length)} יישובים</span></div><div><b>${pct.toFixed(1)}%</b><span>מהארץ</span></div><div class="g"><b>${fmt(cc.length+cd.length)}</b><span>כתרים</span></div><div><b>${solo.tries?Math.round(solo.hits/solo.tries*100):0}%</b><span>דיוק</span></div><div><b>${fmt(solo.best)}</b><span>רצף שיא</span></div></div>
   <h4>הכי קרובים לכתר</h4>${near.length?`<ul class="near">${near.map(x=>`<li><span>מועצה אזורית ${esc(DATA.councils[x.c])}: עוד ${fmt(x.left)} ${x.left===1?'יישוב':'יישובים'}</span><div class="bar" aria-hidden="true"><i style="width:${(x.g/x.t*100).toFixed(1)}%"></i></div><button class="btn sm" data-c="${x.c}" aria-label="התמקדו במועצה האזורית ${esc(DATA.councils[x.c])}">התמקדו</button></li>`).join('')}</ul>`:'<p class="hint">כבשו יישוב באחת המועצות האזוריות, והיא תופיע כאן. מי שכובש את כל היישובים במועצה מקבל עליה כתר.</p>'}
   ${cc.length?`<h4>הכתרים שלכם</h4><ul class="crowns">${cc.map(c=>`<li>${esc(DATA.councils[c])}</li>`).join('')}${cd.map(d=>`<li>מחוז ${esc(DN[d])}</li>`).join('')}</ul>`:''}
   <details><summary>איך צוברים ניסיון וכתרים</summary><p>כל יישוב שנכבש שווה 100 נקודות ניסיון, ועוד עד 50 על דקירה מדויקת ועד 30 על יישוב קטן. רצף פגיעות מכפיל את הניקוד עד פי 1.9. כתר מקבלים על מועצה אזורית או מחוז שכל היישובים בהם נכבשו, והשטח שלהם נצבע בזהב.</p></details>`;
@@ -536,9 +661,9 @@ function rHook(){const s=$('rf');if(s)s.onchange=()=>{roads.f=s.value;saveRoads(
 function roadNext(){
   const pool=rPool();
   if(!pool.length){rcur=null;render(play,`${rSel()}<h2>כבשתם את ${esc(rFName())}!</h2><p class="hint">${roads.f==='all'?`כל ${fmt(RS.length)} הכבישים שלכם. אתם מלכי הכביש.`:'בחרו קבוצת כבישים אחרת כדי להמשיך.'}</p>`);rHook();roadExtra();paint(true);return}
-  rcur={road:rPick(pool),done:false};saveRoads();
+  hideStamp();rcur={road:rPick(pool),done:false};saveRoads();
   const o=rcur.road;
-  render(play,`${rSel()}<h2 class="q">איפה עובר כביש ${o.r}?</h2><p class="hint">${rKind(o)}, רובו במחוז ${esc(DN[o.d])}. דקרו נקודה כלשהי על הכביש. עד ${TOLR} ק״מ ממנו, הכביש נכבש כולו.</p><p class="res" id="res">${roads.streak>1?`רצף של ${roads.streak} כבישים. המשיכו כך!`:''}</p><div class="row" id="acts"><button class="btn" id="skip">דלגו לכביש אחר</button></div>`);
+  render(play,`${rSel()}<h2 class="q"><span class="k">איפה עובר</span> <span class="n">כביש ${o.r}</span></h2><p class="hint">${rKind(o)}, רובו במחוז ${esc(DN[o.d])}.${roads.tries<3?` דקרו נקודה כלשהי על הכביש. עד ${TOLR} ק״מ ממנו, הכביש נכבש כולו.`:''}</p><p class="res" id="res">${roads.streak>1?`רצף של ${roads.streak} כבישים. המשיכו כך!`:''}</p><div class="row" id="acts"><button class="btn" id="skip">דלגו לכביש אחר</button></div>`);
   rHook();$('skip').onclick=roadNext;roadExtra();paint();
   say(`איפה עובר כביש ${o.r}? ${rKind(o)}, רובו במחוז ${DN[o.d]}.`);
 }
@@ -558,11 +683,13 @@ function roadTap(p){
   const nm=o.n?` (${o.n})`:'';
   const res=$('res');res.className='res '+(ok?'good':'bad');
   res.textContent=ok?`פגיעה! ${km.toFixed(1)} ק״מ מהכביש. כביש ${o.r}${nm} נכבש.`:`החטאה של ${km.toFixed(1)} ק״מ: כביש ${o.r}${nm} עובר ${v.dir} לדקירה שלכם. הקו הכהה מסמן אותו, והוא יחזור אליכם בהמשך.`;
+  res.insertAdjacentHTML('beforebegin',`<p class="km ${ok?'good':'bad'}" aria-hidden="true">${km.toFixed(1)}<small>ק״מ</small></p>`);play.classList.add('done');
   res.insertAdjacentHTML('afterend',`<div class="gain">${gain.map(g=>`<span>${esc(g)}</span>`).join('')}${crowns.map(g=>`<span class="cr">${esc(g)}</span>`).join('')}</div>`);
   $('acts').innerHTML=`<button class="btn pri" id="nx">הכביש הבא</button>`;$('nx').onclick=roadNext;
   if(document.activeElement!==svg)$('nx').focus({preventScroll:true});
   say(res.textContent+' '+crowns.concat(lv1>lv0?[gain[gain.length-1]]:[]).join('. ')+(document.activeElement===svg?' Enter לכביש הבא.':''));
   paintRQ();paint(true);roadExtra();rankHtml();
+  if(ok)showStamp(nr,nc.length?'כתר!':'נכבש!',nc.length>0);ensureVisible([rcur.guess,nr]);
 }
 function roadFx(u){if(!rcur||!rcur.done)return '';const o=rcur.road,g=rcur.guess,n=rcur.near;
   return `<g transform="scale(.1)"><path class="rqt o" d="${o.p}"/><path class="rqt" d="${o.p}"/></g><line class="guess" x1="${g.x}" y1="${g.y}" x2="${n.x.toFixed(2)}" y2="${n.y.toFixed(2)}"/>`+pinSvg(g,'var(--you)',u)}
@@ -570,9 +697,11 @@ function roadExtra(){
   const n=Object.keys(roads.got).filter(r=>byRef.has(+r)).length,cr=rCrowns();
   const bar=(lab,l,key)=>{const g=l.filter(o=>roads.got[o.r]).length;return `<span role="listitem" class="sr">${esc(lab)}: ${g} מתוך ${l.length}</span><span aria-hidden="true">${esc(lab)}</span><div class="bar" aria-hidden="true"><i${cr.includes(key)?' class="cr"':''} style="width:${(g/l.length*100).toFixed(1)}%"></i></div><span class="n" aria-hidden="true">${fmt(g)}/${fmt(l.length)}</span>`};
   const near=Object.keys(RG).filter(k=>!cr.includes(k)).map(k=>{const g=RG[k].filter(o=>roads.got[o.r]).length;return {k,g,t:RG[k].length,left:RG[k].length-g}}).filter(x=>x.g>0).sort((a,b)=>a.left-b.left).slice(0,3);
-  extra.innerHTML=`<h2>הכבישים שלכם</h2><div class="prog"><div><b>${fmt(n)}</b><span>מתוך ${fmt(RS.length)} כבישים</span></div><div><b>${(n/RS.length*100).toFixed(1)}%</b><span>מהכבישים</span></div><div class="g"><b>${fmt(cr.length)}</b><span>כתרים</span></div><div><b>${roads.tries?Math.round(roads.hits/roads.tries*100):0}%</b><span>דיוק</span></div><div><b>${fmt(roads.best)}</b><span>רצף שיא</span></div></div>
-  <h4 id="rH">לפי סוג כביש</h4><div class="dist" role="list" aria-labelledby="rH">${bar('ארציים',RG.nat,'nat')}${bar('אזוריים',RG.reg,'reg')}${bar('מקומיים',RG.loc,'loc')}</div>
-  <h4 id="rD">לפי מחוז</h4><div class="dist" role="list" aria-labelledby="rD">${Object.keys(DN).filter(d=>RG['d'+d]).map(d=>bar(DN[d],RG['d'+d],'d'+d)).join('')}</div>
+  const st=(lab,l,key,i)=>stampLi(lab,l.filter(o=>roads.got[o.r]).length,l.length,cr.includes(key),i);const pct=n/RS.length*100;
+  extra.dataset.peek=`${n===1?'כביש אחד':fmt(n)+' כבישים'}, ${pct.toFixed(pct&&pct<10?1:0)}% מהכבישים`;extra.dataset.pct=pct.toFixed(2);
+  extra.innerHTML=`<h2>הכבישים שלכם</h2><h4 id="rH">לפי סוג כביש</h4><ul class="pass" aria-labelledby="rH">${st('ארציים',RG.nat,'nat',0)}${st('אזוריים',RG.reg,'reg',1)}${st('מקומיים',RG.loc,'loc',2)}</ul>
+  <h4 id="rD">לפי מחוז</h4><ul class="pass" aria-labelledby="rD">${Object.keys(DN).filter(d=>RG['d'+d]).map((d,i)=>st(DN[d],RG['d'+d],'d'+d,i+3)).join('')}</ul>
+  <div class="prog"><div><b>${fmt(n)}</b><span>מתוך ${fmt(RS.length)} כבישים</span></div><div><b>${pct.toFixed(1)}%</b><span>מהכבישים</span></div><div class="g"><b>${fmt(cr.length)}</b><span>כתרים</span></div><div><b>${roads.tries?Math.round(roads.hits/roads.tries*100):0}%</b><span>דיוק</span></div><div><b>${fmt(roads.best)}</b><span>רצף שיא</span></div></div>
   <h4>הכי קרובים לכתר</h4>${near.length?`<ul class="near">${near.map(x=>`<li><span>${esc(rGName(x.k))}: עוד ${fmt(x.left)} ${x.left===1?'כביש':'כבישים'}</span><div class="bar" aria-hidden="true"><i style="width:${(x.g/x.t*100).toFixed(1)}%"></i></div><button class="btn sm" data-f="${x.k[0]==='d'?x.k.slice(1):x.k}">התמקדו</button></li>`).join('')}</ul>`:'<p class="hint">כבשו כביש אחד, והקבוצה שלו תופיע כאן.</p>'}
   ${cr.length?`<h4>הכתרים שלכם</h4><ul class="crowns">${cr.map(k=>`<li>${esc(rGName(k))}</li>`).join('')}</ul>`:''}
   <details><summary>איך משחקים במלך הכביש</summary><p>מופיע מספר של כביש, ודוקרים נקודה כלשהי שהוא עובר בה. עד ${TOLR} ק״מ מהכביש, הוא נכבש ונצבע במפה. כל כביש שווה 120 נקודות ניסיון, ועוד עד 50 על דקירה מדויקת, 25 על כביש אזורי ו־40 על כביש מקומי. הרצף מכפיל עד פי 1.9, והניסיון מצטרף לדרגה שלכם מהיישובים. כתרים: כל הכבישים הארציים (התואר "מלך הכביש"), כל הכבישים האזוריים, כל הכבישים המקומיים, וכל הכבישים של מחוז.</p><p>${fmt(RS.length)} כבישים ממוספרים: כל ${fmt(RG.nat.length)} הכבישים הארציים, ${fmt(RG.reg.length)} כבישים אזוריים ו־${fmt(RG.loc.length)} כבישים מקומיים, לפי מספרי הכבישים ב־OpenStreetMap. בכבישים מקומיים מסומן במפה לפעמים רק הקטע הראשי.</p></details>`;
@@ -618,20 +747,21 @@ function dailyRender(){
       tx.value=t;tx.hidden=ok;if(!ok){tx.focus();tx.select()}$('dsh').textContent=ok?'הועתק! הדביקו לחברים בווטסאפ':'סמנו והעתיקו את הטקסט';say(ok?'התוצאה הועתקה.':'לא הצלחנו להעתיק אוטומטית. הטקסט מסומן להעתקה.')};
     dailyExtra();say(`האתגר היומי הושלם: ${dTotal()} נקודות.`);return}
   if(DY.reveal){const g=daily.g[i-1],t=DY.list[i-1],v=vec(g,t);
-    render(play,`<h3>אתגר יומי #${no} · יישוב ${i} מתוך ${DN5}</h3><h2 class="q">${esc(t.name)}</h2><p class="hint">${esc(typeOf(t))} במחוז ${esc(DN[t.d])}${council(t)?`, מועצה אזורית ${esc(council(t))}`:''}.</p><p class="res ${g.km<=TOL?'good':'bad'}" id="res">${g.km<=TOL?`פגיעה! ${g.km} ק״מ מהמקום.`:`${g.km} ק״מ: ${esc(t.name)} נמצא ${v.dir} לדקירה שלכם.`}</p><div class="gain"><span>+${fmt(g.pts)} נקודות</span><span>סה״כ ${fmt(dTotal())}</span></div><div class="row" id="acts"><button class="btn pri" id="dnx">${i>=DN5?'לתוצאה הסופית':'היישוב הבא'}</button></div>`);
-    $('dnx').onclick=dailyNext;if(document.activeElement!==svg)$('dnx').focus({preventScroll:true});
+    render(play,`<h3>אתגר יומי #${no} · יישוב ${i} מתוך ${DN5}</h3><h2 class="q"><span class="n">${esc(t.name)}</span></h2><p class="hint">${esc(typeOf(t))} במחוז ${esc(DN[t.d])}${council(t)?`, מועצה אזורית ${esc(council(t))}`:''}.</p><p class="km ${g.km<=TOL?'good':'bad'}" aria-hidden="true">${g.km}<small>ק״מ</small></p><p class="res ${g.km<=TOL?'good':'bad'}" id="res">${g.km<=TOL?`פגיעה! ${g.km} ק״מ מהמקום.`:`${g.km} ק״מ: ${esc(t.name)} נמצא ${v.dir} לדקירה שלכם.`}</p><div class="gain"><span>+${fmt(g.pts)} נקודות</span><span>סה״כ ${fmt(dTotal())}</span></div><div class="row" id="acts"><button class="btn pri" id="dnx">${i>=DN5?'לתוצאה הסופית':'היישוב הבא'}</button></div>`);
+    play.classList.add('done');$('dnx').onclick=dailyNext;if(document.activeElement!==svg)$('dnx').focus({preventScroll:true});
+    if(g.km<=TOL)showStamp(t,'בול!',false);setTimeout(()=>ensureVisible([g,t]),0);
     say($('res').textContent+` ${g.pts} נקודות.`+(document.activeElement===svg?' Enter להמשך.':''));dailyExtra();return}
   const t=DY.list[i];
-  render(play,`<h3>אתגר יומי #${no} · יישוב ${i+1} מתוך ${DN5}</h3><h2 class="q">איפה נמצא ${esc(t.name)}?</h2><p class="hint">${esc(typeOf(t))} במחוז ${esc(DN[t.d])}. יש דקירה אחת לכל יישוב. ככל שקרובים יותר, מקבלים יותר נקודות (עד 1,000).</p><p class="res">${i?`עד עכשיו: ${fmt(dTotal())} נקודות`:''}</p>`);
+  render(play,`<h3>אתגר יומי #${no} · יישוב ${i+1} מתוך ${DN5}</h3><h2 class="q"><span class="k">איפה נמצא</span> <span class="n">${esc(t.name)}</span></h2><p class="hint">${esc(typeOf(t))} במחוז ${esc(DN[t.d])}. יש דקירה אחת לכל יישוב. ככל שקרובים יותר, מקבלים יותר נקודות (עד 1,000).</p><p class="res">${i?`עד עכשיו: ${fmt(dTotal())} נקודות`:''}</p>`);
   dailyExtra();say(`יישוב ${i+1} מתוך 5. איפה נמצא ${t.name}? ${typeOf(t)} במחוז ${DN[t.d]}.`);
 }
-function dailyExtra(){const st=dStats();
+function dailyExtra(){const st=dStats();extra.dataset.peek=`אתגר יומי #${dayNo(DY.day)}${daily.g.length?`, ${fmt(dTotal())} נקודות`:''}`;extra.dataset.pct=(daily.g.length/DN5*100).toFixed(0);
   extra.innerHTML=`<h2>האתגרים שלכם</h2><div class="prog"><div><b>${fmt(st.n)}</b><span>ימים ששיחקתם</span></div><div><b>${fmt(st.streak)}</b><span>ימים ברצף</span></div><div class="g"><b>${fmt(st.best)}</b><span>שיא יומי</span></div><div><b>${fmt(st.avg)}</b><span>ממוצע</span></div></div>
   <details><summary>איך זה עובד</summary><p>כל יום בחצות (שעון ישראל) נבחרים 5 יישובים חדשים: עיר אחת, שני יישובים בינוניים ושני יישובים קטנים. הבחירה נגזרת מהתאריך, ולכן כל מי שמשחק באותו יום מקבל בדיוק את אותם יישובים. לכל יישוב יש דקירה אחת, והניקוד יורד ככל שמתרחקים: פגיעה מדויקת שווה 1,000, ו־30 ק״מ שווים בערך 370. האתגר היומי לא משנה את הכיבושים שלכם בסולו.</p><p>במקרא השיתוף: 🟩 עד 5 ק״מ, 🟨 עד 20, 🟧 עד 50, 🟥 יותר.</p></details>`}
 function dailyTap(p){dailyLoad();const t=dailyTarget();if(!t)return;
   const km=+kmXY(t,p).toFixed(1);daily.g.push({x:+p.x.toFixed(2),y:+p.y.toFixed(2),km,pts:dPts(km)});
   if(dDone())daily.hist[DY.day]=dTotal();saveDaily();DY.reveal=true;dailyRender();paint()}
-function dailyNext(){DY.reveal=false;if(dayKey()!==DY.day)DY.day='';dailyRender();paint();if(dDone())fitTo(DY.list)}
+function dailyNext(){hideStamp();DY.reveal=false;if(dayKey()!==DY.day)DY.day='';dailyRender();paint();if(dDone())fitTo(DY.list)}
 function dailyFx(u){if(!DY.list.length)return '';let h='';const n=daily.g.length,show=dDone()&&!DY.reveal?daily.g.map((g,i)=>i):DY.reveal?[n-1]:[];
   for(const i of show){const g=daily.g[i],t=DY.list[i];h+=`<line class="guess" x1="${g.x}" y1="${g.y}" x2="${t.x}" y2="${t.y}"/>${ringSvg(t,Math.max(TOL/KM_Y,12/u))}`+pinSvg(g,'var(--you)',u)}
   return h}
@@ -752,7 +882,7 @@ function multiRender(){
     $('lv').onclick=leave;extra.innerHTML=peersHtml();return}
   const t=byId.get(st.target);if(!t)return;
   if(st.phase==='round'){
-    render(play,`<h3>סיבוב ${+st.r} מתוך ${+st.rounds}<span class="secs" id="ts" aria-hidden="true">10</span></h3><div class="timer" aria-hidden="true"><i id="tb" style="width:100%"></i></div><h2 class="q">איפה ${esc(t.name)}?</h2><p class="hint">${esc(typeOf(t))} במחוז ${esc(DN[t.d])}</p><p class="res" id="gst">דקרו את המקום במפה.</p><div class="row"><button class="btn sm" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;
+    render(play,`<h3>סיבוב ${+st.r} מתוך ${+st.rounds}<span class="secs" id="ts" aria-hidden="true">10</span></h3><div class="timer" aria-hidden="true"><i id="tb" style="width:100%"></i></div><h2 class="q"><span class="k">איפה</span> <span class="n">${esc(t.name)}</span></h2><p class="hint">${esc(typeOf(t))} במחוז ${esc(DN[t.d])}</p><p class="res" id="gst">דקרו את המקום במפה.</p><div class="row"><button class="btn sm" id="lv">יציאה מהחדר</button></div>`);$('lv').onclick=leave;
     extra.innerHTML=`<h2>טבלת הניקוד</h2>${board()}`;uiTick();sayOnce(`סיבוב ${st.r}. איפה ${t.name}? 10 שניות.`);return}
   const rows=(st.res||[]).map(r=>`<li class="${r.uid===M.uid?'me':''}"><span class="dot" style="background:${colOf(r.uid)}"></span><span>${esc(r.name)}${r.km==null?', לא דקר':`, ${r.km} ק״מ`}</span><span class="num">+${fmt(+r.pts||0)}</span></li>`).join('');
   if(st.phase==='result'){
@@ -770,13 +900,25 @@ function peersHtml(){const n=players();const ids=Object.keys(n);
 /* ---------- tabs ---------- */
 let booted=false;
 function setMode(m){if(booted&&m===mode)return;booted=true;mode=m;$('tSolo').setAttribute('aria-pressed',m==='solo');$('tRoad').setAttribute('aria-pressed',m==='roads');$('reset').textContent=m==='roads'?'איפוס ההתקדמות בכבישים':'איפוס ההתקדמות בסולו';$('tDaily').setAttribute('aria-pressed',m==='daily');$('tMulti').setAttribute('aria-pressed',m==='multi');
-  $('reset').hidden=m!=='solo'&&m!=='roads';$('rank').hidden=m!=='solo'&&m!=='roads';clearInterval(DY.tick);
+  $('reset').hidden=m!=='solo'&&m!=='roads';$('rank').hidden=m!=='solo'&&m!=='roads';$('peekLv').hidden=m!=='solo'&&m!=='roads';clearInterval(DY.tick);hideStamp();delete extra.dataset.peek;delete extra.dataset.pct;sheetOpen(false);
   if(m==='roads'){if(M.sub)leave();cur=null;roadNext()}else if(m==='solo'){rcur=null;if(M.sub)leave();soloNext()}else if(m==='daily'){if(M.sub)leave();cur=null;DY.reveal=false;dailyRender();DY.tick=setInterval(dailyTick,1000);if(dDone())fitTo(DY.list)}else{cur=null;if(M.sub)multiRender();else multiLobby()}paintTerr();paint(true)}
 $('tSolo').onclick=()=>setMode('solo');
 $('tRoad').onclick=()=>setMode('roads');
 $('tDaily').onclick=()=>setMode('daily');
 $('tMulti').onclick=()=>setMode('multi');
-refreshCrowns();rankHtml();fitAll();ro.observe(svg);setMode('solo');
+/* bottom sheet (phones): the handle shows a one-line summary; tapping it opens the full progress */
+const sheet=$('sheet'),grab=$('grab');
+function sheetOpen(v){sheet.classList.toggle('open',v);grab.setAttribute('aria-expanded',v)}
+grab.onclick=()=>sheetOpen(!sheet.classList.contains('open'));
+sheet.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open')){sheetOpen(false);grab.focus()}});
+function updatePeek(){const h=extra.querySelector('h2');$('peek').textContent=extra.dataset.peek||(h?h.textContent:'ההתקדמות שלכם');const p=extra.dataset.pct;$('peekB').hidden=p==null;$('peekBar').style.width=(p==null?0:Math.max(+p,+p>0?2:0))+'%'}
+new MutationObserver(updatePeek).observe(extra,{childList:true});
+/* phones: level and footer live inside the sheet; wide screens: back in the header and page foot */
+const homeRank=$('rank').nextElementSibling,foot=document.querySelector('footer');
+function placeChrome(){if(mqP.matches){$('rankSlot').appendChild($('rank'));$('footSlot').appendChild(foot)}else{homeRank.before($('rank'));document.querySelector('main').after(foot);sheetOpen(false)}}
+mqP.addEventListener('change',()=>{placeChrome();requestAnimationFrame(fitAll)});
+placeChrome();
+refreshCrowns();rankHtml();fitAll();ro.observe(svg);setMode('solo');requestAnimationFrame(fitAll);
 }
 </script>
 <script>if('serviceWorker' in navigator&&isSecureContext){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
