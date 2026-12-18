@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="מלח הארץ">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#cfe6ef">
+<meta name="theme-color" content="#8fd6ec">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -18,11 +18,11 @@
 <style>
 /* VOICE a board game about the land: lively, tidy, a little proud
    IDEA a surveyor's night map: sand land on a deep Mediterranean sea; your conquered ground glows cyan, crowned councils turn gold
-   COLOUR "paper and sea" (user's pick, 17 Dec): cream land #f6f1e4, light sea #cfe6ef, orange roads, red-orange #e4572e = you, amber #f2a900 = crowns
+   COLOUR "game board" (user's pick, 18 Dec; replaced "paper and sea"): warm sand land #fff6df, bright sea #8fd6ec, coral roads, blue #2f5bff = you, yellow #ffbf00 = crowns
    TYPE Secular One display + Heebo text
    LAYOUT "game board" (18 Dec): map fills the screen, header + game cards float in a right column; phone: (A, 18 Dec) full-screen map, floating question card, bottom tab bar, progress in a bottom sheet
    PROGRESS a passport of ink stamps per district; a hit lands one stamp on the map */
-:root{color-scheme:light;--sea:#f3f5f4;--mapSea:#cfe6ef;--mapHi:#e3f0f5;--sea2:#e6eeee;--panel:#ffffff;--line:#cdd8da;--sand:#f6f1e4;--ink:#1d2b30;--mut:#55666b;--you:#e4572e;--youInk:#ffffff;--gold:#f2a900;--good:#1f8a50;--bad:#c0392b;--nb:#e9e6dc;--nbLine:#cfc8b6;--landLine:#aebbb3;--lake:#bfe0ec;--rdA:#ee9a3f;--rdB:#f3bd5e;--rdC:#d3c4a0;--rdD:#e0d5bc;--shp:#b3a88f;--shpOp:.5;--shpLine:#968b72;--dot:#8c8270;--dotLine:#fff;--lbl:#1d2b30;--lblHalo:#f6f1e4;--ctl:rgba(255,255,255,.95);--ring:#1d2b30;--ringO:#fff}
+:root{color-scheme:light;--sea:#eaf6fb;--mapSea:#8fd6ec;--mapHi:#b9e7f5;--sea2:#f1f4ff;--panel:#ffffff;--line:#d9def0;--sand:#fff6df;--ink:#16213e;--mut:#56607e;--you:#2f5bff;--youInk:#fff;--gold:#ffbf00;--good:#14a35c;--bad:#e5484d;--nb:#f2ead6;--nbLine:#e0d3b3;--landLine:#e1c98f;--lake:#8fd6ec;--rdA:#ff8a5c;--rdB:#ffae7f;--rdC:#efc9a8;--rdD:#f3dcc6;--shp:#d2b98a;--shpOp:.55;--shpLine:#b89b66;--dot:#6c5a3c;--dotLine:#fff;--lbl:#16213e;--lblHalo:#fff6df;--ctl:#fff;--ring:#16213e;--ringO:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
@@ -237,16 +237,16 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
 .stp .in{fill:none;stroke:none}
 .stp b{font:400 16px/1.1 Rubik,sans-serif;font-weight:800}
 .stp span{font-size:13px;font-variant-numeric:tabular-nums}
-.stp.on{color:#b4452a;transform:rotate(var(--r,0deg))}
-.stp.on .tr{stroke:rgba(228,87,46,.28);stroke-dasharray:none}
-.stp.on::before{content:"";position:absolute;inset:9%;border-radius:50%;background:rgba(228,87,46,.06)}
+.stp.on{color:#1f45d6;transform:rotate(var(--r,0deg))}
+.stp.on .tr{stroke:rgba(47,91,255,.28);stroke-dasharray:none}
+.stp.on::before{content:"";position:absolute;inset:9%;border-radius:50%;background:rgba(47,91,255,.06)}
 .stp.gold{color:#8a6000;transform:rotate(var(--r,0deg))}
 .stp.gold .tr{stroke:var(--gold);stroke-dasharray:none;stroke-width:3}
 .stp.gold .ar{stroke:var(--gold)}
 .stp.gold .in{stroke:var(--gold);stroke-width:2}
-.stp.gold::before{content:"";position:absolute;inset:9%;border-radius:50%;background:rgba(242,169,0,.1)}
+.stp.gold::before{content:"";position:absolute;inset:9%;border-radius:50%;background:rgba(255,191,0,.1)}
 /* the conquest stamp that lands on the map */
-.stamp{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-135%) rotate(-11deg);border:4px double var(--you);color:var(--you);background:rgba(246,241,228,.9);border-radius:12px;padding:0 14px;font:400 32px/1.35 Rubik,sans-serif;font-weight:800;white-space:nowrap}
+.stamp{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-135%) rotate(-11deg);border:4px double var(--you);color:var(--you);background:rgba(255,246,223,.92);border-radius:12px;padding:0 14px;font:400 32px/1.35 Rubik,sans-serif;font-weight:800;white-space:nowrap}
 .stamp.gold{border-color:var(--gold);color:#8a6000}
 .stamp[hidden]{display:none}
 .stamp.go{animation:land .32s cubic-bezier(.2,.9,.3,1.25) both}
@@ -263,12 +263,12 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
   .tabs{position:fixed;bottom:0;inset-inline:0;z-index:6;margin:0;width:100%;display:flex;gap:0;flex-wrap:nowrap;background:var(--sand);border-top:1px solid var(--nbLine);padding:4px 4px env(safe-area-inset-bottom)}
   .tabs button{flex:1;flex-direction:column;justify-content:center;gap:2px;border:0;background:none;min-height:56px;padding:0 2px;font-size:12px;color:var(--mut);border-radius:12px}
   .tabs button[aria-pressed=true]{background:none;color:var(--you);font-weight:700}
-  .tabs button[aria-pressed=true] svg{fill:rgba(228,87,46,.15)}
+  .tabs button[aria-pressed=true] svg{fill:rgba(47,91,255,.15)}
   .tabs svg{width:24px;height:24px}
   .game{display:block;padding:0}
   .side{display:block}
   .mapwrap{position:fixed;top:0;inset-inline:0;bottom:var(--tabH);height:auto;min-height:0;border:0;border-radius:0;z-index:0}
-  #play{position:fixed;top:calc(8px + env(safe-area-inset-top));inset-inline:8px;z-index:4;max-height:56dvh;overflow:auto;border:0;border-radius:20px;padding:12px 16px 14px;box-shadow:0 6px 20px rgba(29,43,48,.2)}
+  #play{position:fixed;top:calc(8px + env(safe-area-inset-top));inset-inline:8px;z-index:4;max-height:56dvh;overflow:auto;border:0;border-radius:20px;padding:12px 16px 14px;box-shadow:0 6px 20px rgba(22,33,62,.2)}
   #play>.row:first-child{float:inline-end;margin:0 10px 2px 0!important}
   #play>.row:first-child label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #play>.row:first-child select{min-height:40px;font-size:14px;max-width:44vw}
@@ -280,7 +280,7 @@ footer{position:relative;z-index:2;width:min(400px,calc(100% - 24px));margin:0 1
   .km{font-size:46px}
   .hint{font-size:14px;margin:0 0 6px}
   #play .row{margin-top:8px}
-  .sheet{position:fixed;inset-inline:8px;bottom:calc(var(--tabH) + 8px);z-index:5;display:block;background:var(--panel);border-radius:20px;box-shadow:0 -2px 16px rgba(29,43,48,.16)}
+  .sheet{position:fixed;inset-inline:8px;bottom:calc(var(--tabH) + 8px);z-index:5;display:block;background:var(--panel);border-radius:20px;box-shadow:0 -2px 16px rgba(22,33,62,.16)}
   .grab{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;gap:2px 12px;width:100%;border:0;background:none;padding:6px 16px 12px;text-align:start;border-radius:20px}
   .grab .handle{grid-column:1/-1;justify-self:center;width:40px;height:4px;border-radius:4px;background:var(--line);margin-bottom:6px}
   .grab .pkl{grid-row:2/span 2;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--you);color:var(--youInk);font:400 18px/1 Rubik,sans-serif;font-weight:800}
