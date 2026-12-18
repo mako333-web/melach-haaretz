@@ -6,7 +6,7 @@ head='''<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="מלח הארץ">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#cfe6ef">
+<meta name="theme-color" content="#8fd6ec">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">'''
@@ -31,6 +31,6 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
 open(out+'/manifest.webmanifest','w',encoding='utf-8').write('''{
  "name":"מלח הארץ","short_name":"מלח הארץ","lang":"he","dir":"rtl",
  "start_url":"./","scope":"./","display":"standalone","orientation":"portrait",
- "background_color":"#cfe6ef","theme_color":"#cfe6ef",
+ "background_color":"#8fd6ec","theme_color":"#8fd6ec",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
 }''')
