@@ -1085,12 +1085,47 @@ try{M.name=localStorage.getItem(NKEY)||''}catch(e){}
 const colIn=(ids,uid)=>{const i=ids.sort().indexOf(uid);return PCOL[(i<0?0:i)%PCOL.length]};
 const colOf=uid=>colIn(Object.keys((M.st&&M.st.names)||{}),uid);
 let roomP=null;
-function getRoom(){if(!roomP)roomP=(window.claude&&window.claude.use?window.claude.use('room'):Promise.resolve(null)).catch(()=>null).then(r=>{if(!r)roomP=null;return r});return roomP}
+/* ---- Firebase: lets the iPhone app and any browser play together.
+   Layout: rooms/<code>/meta {host,t}, rooms/<code>/state {j,n} (only the host writes), rooms/<code>/players/<authUid_tag> {j}.
+   j is JSON text, so Firebase never drops nulls or turns arrays into objects. Same interface as the claude.ai room. ---- */
+const FBC={"apiKey": "AIzaSyB0PPt0cDp56hGKg5t-J5IKpE740ax_qJ4", "authDomain": "malach-haaretz.firebaseapp.com", "databaseURL": "https://malach-haaretz-default-rtdb.europe-west1.firebasedatabase.app", "projectId": "malach-haaretz", "storageBucket": "malach-haaretz.firebasestorage.app", "messagingSenderId": "567912106696", "appId": "1:567912106696:web:7472076e3c03983fedf3fd"};
+const ROOM_TTL=3*3600e3;
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);
+async function fbRoom(){
+  if(!FBC||!FBC.databaseURL)return null;
+  const F=await withTO(import(new URL('fb.js',document.baseURI).href),10000);
+  const app=F.initializeApp(FBC,'melach'),auth=F.getAuth(app);
+  const me=(await withTO(F.signInAnonymously(auth),10000)).user.uid;
+  const db=F.getDatabase(app),R=p=>F.ref(db,p);
+  const fresh=v=>v&&typeof v.t==='number'&&Date.now()-v.t<ROOM_TTL;
+  return {fb:1,
+    /* a new room: refused by the rules when someone else holds a fresh room with this code */
+    async claim(code){const r=R('rooms/'+code+'/meta');try{const s=await F.get(r);if(s.exists()&&fresh(s.val())&&s.val().host!==me)return false;
+      await F.set(r,{host:me,t:F.serverTimestamp()});await F.remove(R('rooms/'+code+'/state')).catch(()=>{});return true}catch(e){return false}},
+    async exists(code){try{const s=await F.get(R('rooms/'+code+'/meta'));return s.exists()&&fresh(s.val())}catch(e){return false}},
+    async join(topic){const code=String(topic).replace(/^melach-/,''),base='rooms/'+code;
+      const pref=R(base+'/players/'+me+'_'+Math.random().toString(36).slice(2,8));
+      const ms=await F.get(R(base+'/meta'));const isHost=ms.exists()&&ms.val().host===me;
+      let peersCb=null,stateCb=null,lastPeers=null,lastState=null,lastPres=null,seq=0,live=true;const subs=[];
+      /* after every reconnect (iPhone apps sleep in the background) put our presence back and re-arm its cleanup */
+      subs.push(F.onValue(R('.info/connected'),s=>{if(!live||!s.val())return;F.onDisconnect(pref).remove().catch(()=>{});if(lastPres)F.set(pref,lastPres).catch(()=>{})}));
+      subs.push(F.onValue(R(base+'/players'),s=>{const v=s.val()||{},arr=[];for(const k in v){if(k===pref.key)continue;try{const p=JSON.parse(v[k]&&v[k].j);if(p&&typeof p==='object')arr.push(p)}catch(e){}}lastPeers=arr;peersCb&&peersCb(arr)}));
+      subs.push(F.onValue(R(base+'/state'),s=>{const v=s.val();if(!v||typeof v.j!=='string')return;try{lastState=JSON.parse(v.j);stateCb&&stateCb(lastState)}catch(e){}}));
+      return {
+        onPeers(cb){peersCb=cb;if(lastPeers)cb(lastPeers)},
+        on(t,cb){if(t==='state'){stateCb=cb;if(lastState)cb(lastState)}},
+        emit(t,d){if(t!=='state'||!isHost||!live)return;seq=(seq+1)%1e6;F.set(R(base+'/state'),{j:JSON.stringify(d),n:seq}).catch(()=>{})},
+        presence(o){lastPres={j:JSON.stringify(o)};if(live)F.set(pref,lastPres).catch(()=>{})},
+        leave(){live=false;subs.forEach(f=>{try{f()}catch(e){}});F.onDisconnect(pref).cancel().catch(()=>{});
+          F.remove(pref).catch(()=>{});if(isHost)F.remove(R(base)).catch(()=>{})}}}}}
+async function claudeRoom(){return window.claude&&window.claude.use?window.claude.use('room'):null}
+/* Firebase first, so claude.ai and the app share rooms when it can reach Firebase; the claude.ai room otherwise */
+function getRoom(){if(!roomP)roomP=fbRoom().catch(e=>{console.warn('firebase',e);return null}).then(r=>r||claudeRoom()).catch(()=>null).then(r=>{if(!r)roomP=null;return r});return roomP}
 function multiLobby(msg){
   wrClose();
   render(play,`<h2>משחק מול חברים</h2><p class="hint">בכל סיבוב מופיע שם של מקום, ולכל משתתף יש כמה שניות לדקור אותו במפה. מי שהכי קרוב מקבל הכי הרבה נקודות.</p><p class="hint">בחרו למטה: להצטרף לחדר של חבר, או לפתוח חדר משלכם.</p><div class="row"><button class="btn" id="mpAgain">הצטרפות או פתיחת חדר</button></div>`);
   $('mpAgain').onclick=()=>popShow('choose');
-  extra.innerHTML=`<h2>איך משחקים עם חברים</h2><p class="hint">אחד המשתתפים פותח חדר ומקבל קוד בן 4 ספרות. שאר המשתתפים בוחרים „הצטרפות”, מקלידים את הקוד ונכנסים לחדר ההמתנה. שם רואים מי בחדר, את ההגדרות של המשחק, ואפשר לכתוב בצ׳אט. רק מי שפתח את החדר יכול לשנות את ההגדרות ולהתחיל.</p><p class="hint">כדי שחברים יוכלו להיכנס, צריך לשתף איתם את המשחק דרך כפתור השיתוף של claude.ai.</p>`;
+  extra.innerHTML=`<h2>איך משחקים עם חברים</h2><p class="hint">אחד המשתתפים פותח חדר ומקבל קוד בן 4 ספרות. שאר המשתתפים בוחרים „הצטרפות”, מקלידים את הקוד ונכנסים לחדר ההמתנה. שם רואים מי בחדר, את ההגדרות של המשחק, ואפשר לכתוב בצ׳אט. רק מי שפתח את החדר יכול לשנות את ההגדרות ולהתחיל.</p><p class="hint">החברים יכולים לשחק מהאייפון, מאנדרואיד או מכל דפדפן: שלחו להם את הקישור <b dir="ltr">mako333-web.github.io/melach-haaretz</b> ואת הקוד של החדר.</p>`;
   if(mode==='multi')popShow(msg?'msg':'choose',msg);
 }
 const mpop=$('mpop');
@@ -1115,12 +1150,16 @@ async function mGo(host){
   if(M.busy)return;const nm=$('nm'),err=$('err');const name=nm.value.trim();
   if(!name){err.textContent='כתבו שם כדי שהחברים יזהו אתכם.';nm.focus();return}
   M.name=name;try{localStorage.setItem(NKEY,name)}catch(e){}
-  const code=host?String(Math.floor(1000+Math.random()*9000)):$('cd').value.trim();
+  let code=host?String(Math.floor(1000+Math.random()*9000)):$('cd').value.trim();
   if(!host&&!/^\d{4}$/.test(code)){err.textContent='הקוד הוא 4 ספרות.';$('cd').focus();return}
   err.textContent='מתחברים…';M.busy=1;$('mpGo').disabled=true;
   const done=()=>{M.busy=0;const b=$('mpGo');if(b)b.disabled=false};
   const room=await getRoom();
-  if(!room){done();err.textContent='לא הצלחנו להתחבר לחדר המשחקים. משחק מול חברים עובד כשפותחים את המשחק ב־claude.ai עם חיבור לאינטרנט.';return}
+  if(!room){done();err.textContent='לא הצלחנו להתחבר לחדר המשחקים. בדקו שיש חיבור לאינטרנט ונסו שוב.';return}
+  if(room.fb){
+    if(host){let ok=false;for(let i=0;i<6&&!ok;i++){if(i)code=String(Math.floor(1000+Math.random()*9000));ok=await room.claim(code)}
+      if(!ok){done();err.textContent='לא הצלחנו לפתוח חדר. נסו שוב בעוד רגע.';return}}
+    else if(!(await room.exists(code))){done();err.textContent='אין חדר פתוח עם הקוד הזה. בדקו את הקוד עם מי שפתח את החדר.';$('cd').focus();return}}
   try{popHide();await enter(room,code,host)}catch(e){popShow(host?'open':'join');const er=$('err');if(er)er.textContent='החיבור נכשל. נסו שוב בעוד רגע.'}done()}
 /* ---- chat: each player keeps their last messages in their own presence, everyone merges them.
    No extra room topic is needed, and a message survives on screen after its sender leaves (M.log) ---- */
